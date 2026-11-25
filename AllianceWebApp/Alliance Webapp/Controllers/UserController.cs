@@ -163,12 +163,28 @@ public class UserController : Controller
         {
             var strSerializedData = string.Empty;
             ServiceHelper objService = new ServiceHelper();
-            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetAllUsers,false, string.Empty).ConfigureAwait(true);
+            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetAllUsers, false, string.Empty).ConfigureAwait(true);
             ResponseModel = JsonConvert.DeserializeObject<GetAllUserResponseModel>(response);
         }
         catch (Exception ex)
         {
             Console.WriteLine("GetAllItems API " + ex.Message);
+        }
+        return View(ResponseModel);
+    }
+    public async Task<IActionResult> EditUser(string email)
+    {
+        GetUserresponseModelcs ResponseModel = new GetUserresponseModelcs();
+        try
+        {
+            var strSerializedData = string.Empty;
+            ServiceHelper objService = new ServiceHelper();
+            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetItemById + "?User_Email=" + email , false, string.Empty).ConfigureAwait(true);
+            ResponseModel = JsonConvert.DeserializeObject<GetUserresponseModelcs>(response);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("GetItem API" + ex.Message);
         }
         return View(ResponseModel);
     }

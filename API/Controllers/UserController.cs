@@ -189,5 +189,48 @@ namespace AllianceInventoryApi.Controllers
             return response;
         }
         #endregion
+
+        #region Get User By ID
+        [HttpGet("GetUser", Name = "GetUser")]
+        [AllowAnonymous]
+        public async Task<GetUserResponseModel> GetUserById(string email)
+        {
+            GetUserResponseModel response = new GetUserResponseModel();
+            try
+            {
+                if (email != null || !email.IsWhiteSpace())
+                {
+                    UserModel RequestedUser = await repository.FindUserByEmail(email).ConfigureAwait(true);
+
+                    if (RequestedUser != null)
+                    {
+                        response.Status = true;
+                        response.StatusCode = 200;
+                        response.User = RequestedUser;
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "Get Failed";
+                        response.StatusCode = 0;
+                    }
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Message = "Serial # Invalid";
+                    response.StatusCode = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Get Failed";
+                response.StatusCode = 0;
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
+        #endregion
     }
 }

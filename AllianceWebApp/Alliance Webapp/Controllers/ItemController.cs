@@ -63,8 +63,7 @@ namespace Alliance_Webapp.Controllers
         public Task<IActionResult> SubtractStock(int itemId, int amount) =>
             ChangeStock("Item/SubtractSupplyStock", "amountToSubtract", itemId, amount, "Removed");
 
-        private async Task<IActionResult> ChangeStock(
-            string route, string amountName, int itemId, int amount, string verb)
+        private async Task<IActionResult> ChangeStock(string route, string amountName, int itemId, int amount, string verb)
         {
             if (amount <= 0)
             {
