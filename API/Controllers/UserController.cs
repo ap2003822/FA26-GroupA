@@ -1,14 +1,15 @@
-﻿using AllianceInventoryApi.API.Data;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using AllianceInventoryApi.API.Data;
 using AllianceInventoryApi.API.IRepository;
+using AllianceInventoryApi.API.Models;
 using AllianceInventoryApi.IRepository;
 using AllianceInventoryApi.Models;
+using AllianceInventoryApi.Repository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
-using System.IdentityModel.Tokens.Jwt;
-using System.Text;
 using Microsoft.IdentityModel.Tokens;
-using AllianceInventoryApi.Repository;
 
 namespace AllianceInventoryApi.Controllers
 {
@@ -146,6 +147,47 @@ namespace AllianceInventoryApi.Controllers
         }
 
         #endregion
- 
+
+        #region Get All Users
+        [HttpGet("GetAllUsers", Name = "GetAllUsers")]
+        [AllowAnonymous]
+        public async Task<GetAllUsersResponsemodel> GetAllUsers()
+        {
+            GetAllUsersResponsemodel response = new GetAllUsersResponsemodel();
+
+            //set up a list to hold the list of trips we will get back from the database
+            List<UserModel> userList = new List<UserModel>();
+            try
+            {
+                userList = repository.GetAllUsers();
+
+                //check the list isn't empty
+                if (userList.Count != 0)
+                {
+                    response.Status = true;
+                    response.StatusCode = 200;
+                    response.UserList = userList;
+                }
+                else
+                {
+                    //there has been an error
+                    response.Status = false;
+                    response.Message = "Get Failed";
+                    response.StatusCode = 0;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Get Failed";
+                response.StatusCode = 0;
+                //there has been an error
+                // Just keep during testing/building
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
+        #endregion
     }
 }

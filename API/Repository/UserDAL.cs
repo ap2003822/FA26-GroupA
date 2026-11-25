@@ -92,6 +92,7 @@ namespace AllianceInventoryApi.Repository
             return user ?? new UserModel();
         }
         #endregion
+
         #region Add User
         public async Task<AddUserResponseModel> AddUser(UserModel user)
         {
@@ -123,6 +124,38 @@ namespace AllianceInventoryApi.Repository
                 response.Message = "Error Adding User";
             }
             return response;
+        }
+        #endregion
+
+        #region GetAllUsers
+        public List<UserModel> GetAllUsers()
+        {
+            var userList = new List<UserModel>();
+
+            try
+            {
+                //query the database to get all of the trips
+                var users = _context.User.ToList();
+
+                foreach (UserModel user in users)
+                {
+                    //get all of the object data to send back
+                    userList.Add(new UserModel()
+                    {
+                        User_id = user.User_id,
+                        User_Email = user.User_Email,
+                        User_Password = user.User_Password,
+                        User_Role = user.User_Role
+                    });
+                }
+
+                return userList;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GetAllItems --- " + ex.Message);
+                throw;
+            }
         }
         #endregion
     }

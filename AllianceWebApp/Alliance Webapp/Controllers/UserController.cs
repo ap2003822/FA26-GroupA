@@ -155,4 +155,21 @@ public class UserController : Controller
         return View(ResponseModel);
 
     }
+
+    public async Task<IActionResult> Users()
+    {
+        GetAllUserResponseModel ResponseModel = null;
+        try
+        {
+            var strSerializedData = string.Empty;
+            ServiceHelper objService = new ServiceHelper();
+            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetAllUsers,false, string.Empty).ConfigureAwait(true);
+            ResponseModel = JsonConvert.DeserializeObject<GetAllUserResponseModel>(response);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("GetAllItems API " + ex.Message);
+        }
+        return View(ResponseModel);
+    }
 }
