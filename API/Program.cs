@@ -2,7 +2,9 @@ using System.Text;
 using AllianceInventoryApi.API.Data;
 using AllianceInventoryApi.API.IRepository;
 using AllianceInventoryApi.API.Repository;
+using AllianceInventoryApi.IRepository;
 using AllianceInventoryApi.Models;
+using AllianceInventoryApi.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +26,14 @@ namespace AllianceInventoryApi
             //builder.Services.AddDbContext<AuthDbContext>(options => options.UseSqlite(configuration.GetConnectionString("DefaultConnection")));
             builder.Services.AddControllers();
 
-           
+            // Allow larger content streams for media
+            builder.WebHost.ConfigureKestrel(serverOptions =>
+            {
+                // Set to null for unlimited, or a specific byte limit
+                serverOptions.Limits.MaxRequestBodySize = 5 * 1024 * 1024; // 5 MB
+            });
+
+
             // Add JWT authentication and configure token validation parameters
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
@@ -58,6 +67,7 @@ namespace AllianceInventoryApi
                     Version = "v1"
                 });
             });
+            builder.Services.AddScoped<ITransaction, TransactionDAL>();
             builder.Services.AddScoped<IItem, ItemDAL>();
             var app = builder.Build();
 
