@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AllianceInventoryApi.API.Models;
 
-public class Edit
+public class Edits
 {
 
     public class Edit
