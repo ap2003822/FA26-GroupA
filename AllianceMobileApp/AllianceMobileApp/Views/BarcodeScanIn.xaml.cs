@@ -2,7 +2,7 @@ using AllianceMobileApp.ViewModel;
 
 namespace AllianceMobileApp.Views;
 
-public partial class BarcodeScanIn : ContentView
+public partial class BarcodeScanIn : ContentPage
 {
 	public BarcodeScanIn(BarcodeScanInViewModel barcodeScanInViewModel)
 	{

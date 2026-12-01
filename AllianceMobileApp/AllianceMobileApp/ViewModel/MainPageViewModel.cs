@@ -53,6 +53,20 @@ namespace AllianceMobileApp.ViewModel
                 listItems.Add(item);
             }
         }
+        [RelayCommand]
+        private async Task GoToBarcodeAsync(CancellationToken cancellationToken = default)
+        {
+            await Shell.Current.GoToAsync($"///BarcodeScanIn");
+        }
+        [RelayCommand]
+        private async Task GoToDetailsAsync(Item item, CancellationToken cancellationToken = default)
+        {
+            Dictionary<string, object> query = new()
+            {
+                {nameof(Item), item}
+            };
+            await Shell.Current.GoToAsync($"///ItemDetails", query);
+        }
 
     }
 }

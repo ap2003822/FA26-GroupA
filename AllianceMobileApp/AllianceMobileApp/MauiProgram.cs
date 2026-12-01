@@ -6,6 +6,7 @@ using ZXing.Net.Maui.Controls;
 using CommunityToolkit.Mvvm;
 using AllianceMobileApp.Utility;
 using CommunityToolkit.Maui;
+using AllianceMobileApp.Views;
 
 namespace AllianceMobileApp
 {
@@ -34,8 +35,13 @@ namespace AllianceMobileApp
 #if DEBUG
     		builder.Logging.AddDebug();
 #endif
+            Routing.RegisterRoute("BarcodeIn", typeof(BarcodeScanIn));
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<MainPageViewModel>();
+            builder.Services.AddTransient<BarcodeScanIn>();
+            builder.Services.AddTransient<BarcodeScanInViewModel>();
+            builder.Services.AddTransient<ItemDetails>();
+            builder.Services.AddTransient<ItemDetailsViewModel>();
             return builder.Build();
         }
     }
