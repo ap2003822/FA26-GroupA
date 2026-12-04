@@ -10,5 +10,8 @@ namespace AllianceMobileApp.Utility
     {
         [Get("/Item/GetAllItems")]
         Task<GetAllItemsResponseModel> GetItemsAsync();
+
+        [Get("/Item/GetItem?={Id}")]
+        Task<GetItemResponseModel> GetItem(int Id);
     }
 }

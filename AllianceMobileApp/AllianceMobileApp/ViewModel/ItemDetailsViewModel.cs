@@ -24,7 +24,6 @@ namespace AllianceMobileApp.ViewModel
             }
         }
         
-        private readonly IInventoryService _inventoryAPI = RestService.ForGenerated<IInventoryService>("https://localhost:7170/", GetAllItemsResponseCONTEXT.Default);
 
         public ItemDetailsViewModel()
         {

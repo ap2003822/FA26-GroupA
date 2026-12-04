@@ -81,9 +81,6 @@
 	  <MauiXaml Update="Views\BarcodeScanIn.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Views\BarcodeScanOut.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
 	  <MauiXaml Update="Views\ItemDetails.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
