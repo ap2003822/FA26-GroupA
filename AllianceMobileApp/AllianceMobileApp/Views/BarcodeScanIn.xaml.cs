@@ -92,19 +92,14 @@ public partial class BarcodeScanIn : ContentPage
                 if (response != null)
                 {
                     item = response.Item;
-                    //Some sort of Notif to User.
+                    Dictionary<string, object> query = new()
+                    {
+                        {nameof(Item), item}
+                    };
+                    await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync($"///ItemDetails", query));
                 }
             }
         }
     }
-    private async Task GoToDetailsAsync(Item item, CancellationToken cancellationToken = default)
-    {
-        Dictionary<string, object> query = new()
-            {
-                {nameof(Item), item}
-            };
-        await Shell.Current.GoToAsync($"///ItemDetails", query);
-    }
-
 }
 
