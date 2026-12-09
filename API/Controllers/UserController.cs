@@ -232,5 +232,36 @@ namespace AllianceInventoryApi.Controllers
             return response;
         }
         #endregion
+
+        #region Edit User
+        [Authorize(Roles = "Admin")]
+        [HttpPost("UpdateUser", Name = "UpdateUser")]
+        public async Task<GetUserResponseModel> UpdateUser(UserModel user)
+        {
+            GetUserResponseModel response = new GetUserResponseModel();
+            try
+            {
+                if (user != null)
+                {
+                    response = await repository.EditUser(user).ConfigureAwait(true);
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Message = "Update Failed";
+                    response.StatusCode = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Update Failed";
+                response.StatusCode = 0;
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
+
+        #endregion
     }
 }

@@ -1,10 +1,13 @@
-﻿using AllianceInventoryApi.API.Data;
+﻿using System.Data;
+using AllianceInventoryApi.API.Data;
+using AllianceInventoryApi.API.IRepository;
 using AllianceInventoryApi.API.Models;
 using AllianceInventoryApi.IRepository;
 using AllianceInventoryApi.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using System.Data;
 
 namespace AllianceInventoryApi.Repository
 {
@@ -155,6 +158,57 @@ namespace AllianceInventoryApi.Repository
             {
                 Console.WriteLine("GetAllItems --- " + ex.Message);
                 throw;
+            }
+        }
+        #endregion
+
+        #region EditUser
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<GetUserResponseModel> EditUser(UserModel user)
+        {
+            // Set up instance of Response Object
+            var response = new GetUserResponseModel();
+
+            try
+            {
+                // Get the one user
+                var result = await _context.User.SingleOrDefaultAsync(u => u.User_id == user.User_id);
+
+
+                // Check if result is null
+                if (result == null)
+                {
+                    Console.WriteLine($"UpdateUserRecord--- User Not Found");
+                    response.Status = false;
+                    response.StatusCode = 500;
+                    response.Message = "Update failed";
+                    return response;
+                }
+
+                // load object w/ data want to change
+                result.User_Email = user.User_Email;
+                result.User_Password = user.User_Password;
+                result.User_Role = user.User_Role;
+
+                // save it in database
+                await _context.SaveChangesAsync();
+
+                // Response is good
+                response.StatusCode = 200;
+                response.Message = "Update successful";
+                response.Status = true;
+                response.User = result;
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"UpdateUser--- {ex.Message}");
+                response.Status = false;
+                response.StatusCode = 500;
+                response.Message = "Update failed";
+                return response;
             }
         }
         #endregion
