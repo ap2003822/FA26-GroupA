@@ -191,7 +191,7 @@ namespace AllianceInventoryApi.Controllers
         #endregion
 
         #region Get User By Email
-        [HttpGet("GetUser", Name = "GetUser")]
+        [HttpGet("GetUserByEmail", Name = "GetUserByEmail")]
         [AllowAnonymous]
         public async Task<GetUserResponseModel> GetUserByEmail(string email)
         {
@@ -218,7 +218,50 @@ namespace AllianceInventoryApi.Controllers
                 else
                 {
                     response.Status = false;
-                    response.Message = "Serial # Invalid";
+                    response.Message = "Email invalid";
+                    response.StatusCode = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Get Failed";
+                response.StatusCode = 0;
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
+        #endregion
+
+        #region Get User By ID
+        [HttpGet("GetUserByID", Name = "GetUserByID")]
+        [AllowAnonymous]
+        public async Task<GetUserResponseModel> GetUserByID(int id)
+        {
+            GetUserResponseModel response = new GetUserResponseModel();
+            try
+            {
+                if (id > 0)
+                {
+                    UserModel RequestedUser = await repository.FindUserByID(id).ConfigureAwait(true);
+
+                    if (RequestedUser != null)
+                    {
+                        response.Status = true;
+                        response.StatusCode = 200;
+                        response.User = RequestedUser;
+                    }
+                    else
+                    {
+                        response.Status = false;
+                        response.Message = "Get Failed";
+                        response.StatusCode = 0;
+                    }
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Message = "Id Invalid";
                     response.StatusCode = 0;
                 }
             }
@@ -235,7 +278,7 @@ namespace AllianceInventoryApi.Controllers
 
         #region Edit User
         [AllowAnonymous]
-        [HttpPost("UpdateUser", Name = "UpdateUser")]
+        [HttpPost("EditUser", Name = "EditUser")]
         public async Task<GetUserResponseModel> UpdateUser(UserModel user)
         {
             GetUserResponseModel response = new GetUserResponseModel();

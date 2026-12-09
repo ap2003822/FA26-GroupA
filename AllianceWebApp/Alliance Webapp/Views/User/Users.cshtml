@@ -19,15 +19,13 @@
                 @if (Model.UserList != null)
                 {
                     @if (Model.UserList.Count != 0)
-                    {
-
-                    
+                    { 
                         @foreach (var user in Model.UserList)
                         {
                             <tr class="position-relative">
                                 <td>@user.User_Email</td>
                                 <td>@user.User_Role</td>
-                                <td><a class="stretched-link" asp-controller="Admin" asp-action="AddAdmin" asp-route-id="@user.User_Email"></a></td>
+                                <td><a class="stretched-link" asp-controller="User" asp-action="EditUser" asp-route-id="@user.User_ID"></a></td>
                             </tr>
                         }
                     }

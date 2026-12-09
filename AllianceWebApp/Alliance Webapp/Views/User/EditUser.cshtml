@@ -1,4 +1,5 @@
-﻿@using Alliance_Webapp.Models
+﻿@using System.Security.Claims
+@using Alliance_Webapp.Models
 @model GetUserresponseModelcs
 @{ ViewData["Title"] = "Edit User"; }
 
@@ -8,27 +9,52 @@
 {
     <div class="alert alert-danger">@TempData["Error"]</div>
 }
+@if (Model?.User == null)
+{
+    <div class="alert alert-danger">User not found.</div>
+    return;
+}
+@{
+    bool isSelf = Model.User.User_ID.ToString() == User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
 
 <form asp-action="EditUser" method="post" style="max-width:500px">
-    <input type="hidden" asp-for="User.User_ID" />
+    
+	@if (isSelf)
+	{// If its your account you can edit email and password
+        <div class="mb-3">
+            <label asp-for="User.User_Email" class="form-label">Email</label>
+            <input asp-for="User.User_Email" type="email" class="form-control" required/>
+            <span asp-validation-for="User.User_Email" class="text-danger"></span>
 
+        </div>
+        <div class="mb-3">
+            <label asp-for="User.User_Password" class="form-label">New password (leave blank to keep current)</label>
+            <input asp-for="User.User_Password" type="password" value="" class="form-control" autocomplete="new-password"/>
+        </div>
+	}
+	else if (User.IsInRole("Admin"))
+	{
+		// If its not your account and you are an admin you can edit the role of the user
     <div class="mb-3">
         <label asp-for="User.User_Email" class="form-label">Email</label>
-        <input asp-for="User.User_Email" type="email" class="form-control" required />
-        <span asp-validation-for="User.User_Email" class="text-danger"></span>
-
+            <input asp-for="User.User_Email" type="email" class="form-control" required readonly />
     </div>
-    @* <div class="mb-3"> -- Move to AddAdmin Page
-        <label asp-for="User.User_Role" class="form-label">Role</label>
-        <select asp-for="User.User_Role" class="form-select">
-            <option value="User">User</option>
-            <option value="Admin">Admin</option>
-        </select>
-    </div> *@
     <div class="mb-3">
-        <label asp-for="User.User_Password" class="form-label">New password (leave blank to keep current)</label>
-        <input asp-for="User.User_Password" type="password" value="" class="form-control" autocomplete="new-password" />
-    </div>
+			<label asp-for="User.User_Role" class="form-label">Role</label>
+			<select asp-for="User.User_Role" class="form-select">
+				<option value="User" selected="@Model.User.User_Role == " User"">User</option>
+				<option value="Admin" selected="@Model.User.User_Role == " Admin"">Admin</option>
+			</select>
+		</div>
+
+	}
+	else
+	{// If its not your account and you are not an admin you cannot edit the user
+		<div class="alert alert-danger">You do not have permission to edit this user.</div>
+		return;
+	}
+
 
     <button type="submit" class="btn btn-primary">Save</button>
     <a asp-controller="Item" asp-action="Index" class="btn btn-secondary">Cancel</a>

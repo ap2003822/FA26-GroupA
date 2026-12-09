@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -26,7 +27,8 @@
                                 <a class="nav-link text-dark" asp-controller="Item" asp-action="Index">Inventory</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="User" asp-action="EditUser" asp-route-email="@User.Identity.Name">Edit Profile</a>  
+                                <a class="nav-link text-dark" asp-controller="User" asp-action="EditUser"
+                                   asp-route-id="@User.FindFirstValue(ClaimTypes.NameIdentifier)">Edit Profile</a>
                             </li>
                             @if (User.IsInRole("Admin"))
                             {

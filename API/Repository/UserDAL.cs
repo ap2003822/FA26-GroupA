@@ -65,7 +65,7 @@ namespace AllianceInventoryApi.Repository
 
             try
             {
-                if (!string.IsNullOrEmpty(email))
+                if (!string.IsNullOrWhiteSpace(email))
                 {
                     user = await Task.Run(() =>
                     {
@@ -95,7 +95,43 @@ namespace AllianceInventoryApi.Repository
             return user ?? new UserModel();
         }
         #endregion
+        #region FindUserByID
+        public async Task<UserModel> FindUserByID(int id)
+        {
+            UserModel? user = null;
 
+            try
+            {
+                if (id > 0)
+                {
+                    user = await Task.Run(() =>
+                    {
+                        var query = _context.User
+                        .Where(x => x.User_id == id)
+                        .FirstOrDefault<UserModel>();
+
+                        if (query != null)
+                        {
+                            return new UserModel
+                            {
+                                User_id = query.User_id,
+                                User_Email = query.User_Email,
+                                User_Password = query.User_Password,
+                                User_Role = query.User_Role
+                            };
+                        }
+                        return null;
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("FindUserByEmail --- " + ex.Message);
+            }
+
+            return user ?? new UserModel();
+        }
+        #endregion
         #region Add User
         public async Task<AddUserResponseModel> AddUser(UserModel user)
         {

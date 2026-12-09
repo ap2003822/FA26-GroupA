@@ -63,6 +63,9 @@ public class UserController : Controller
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(login.AuthToken);
         var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
         var role = jwt.Claims.FirstOrDefault(c => c.Type == "role")?.Value;
+        var id = jwt.Subject;
+
+
 
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(role))
         {
@@ -72,8 +75,9 @@ public class UserController : Controller
 
         var claims = new List<Claim>
 {
-    new(ClaimTypes.Name, email),
-    new(ClaimTypes.Role, role)
+     new(ClaimTypes.Name, email),
+    new(ClaimTypes.Role, role),
+    new(ClaimTypes.NameIdentifier, id)
 };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
@@ -172,15 +176,18 @@ public class UserController : Controller
         }
         return View(ResponseModel);
     }
-    public async Task<IActionResult> EditUser(string email)
+    [HttpGet]
+    public async Task<IActionResult> EditUser(int id)
     {
         GetUserresponseModelcs ResponseModel = new GetUserresponseModelcs();
         try
         {
             var strSerializedData = string.Empty;
             ServiceHelper objService = new ServiceHelper();
-            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetUser + "?email=" + email , false, string.Empty).ConfigureAwait(true);
+            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetUserByID + "?id=" + id , false, string.Empty).ConfigureAwait(true);
+            Console.WriteLine("EditUser raw response: " + response);
             ResponseModel = JsonConvert.DeserializeObject<GetUserresponseModelcs>(response);
+            Console.WriteLine($"EditUser id={id}");
         }
         catch (Exception ex)
         {
@@ -188,4 +195,33 @@ public class UserController : Controller
         }
         return View(ResponseModel);
     }
+    [HttpPost]
+    public async Task<IActionResult> EditUser(UserModel model)
+    {
+        if (model == null)
+        {
+            TempData["Error"] = "Invalid request.";
+            return RedirectToAction("Index", "Item");
+        }
+
+        var client = _factory.CreateClient("Api");   // the same client your login action uses
+        var result = await client.PostAsJsonAsync("User/UpdateUser", model);
+        if (!result.IsSuccessStatusCode)
+        {
+            Console.WriteLine("UpdateUser failed: " + await result.Content.ReadAsStringAsync());
+            TempData["Error"] = "Could not save changes.";
+            return RedirectToAction("Index", "Item");
+        }
+        var body = await result.Content.ReadFromJsonAsync<GetUserresponseModelcs>();
+
+        if (!result.IsSuccessStatusCode || body == null || !body.Status)
+        {
+            TempData["Error"] = body?.Message ?? "Could not save changes.";
+            return RedirectToAction("Index", "Item");
+        }
+
+        TempData["Message"] = "User updated.";
+        return RedirectToAction("Index", "Item");
+    }
+
 }

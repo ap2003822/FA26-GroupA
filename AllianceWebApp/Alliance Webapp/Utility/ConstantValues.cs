@@ -8,6 +8,7 @@ namespace Alliance_Webapp.Utility
         public const string GetItemById = "Item/GetItem";
         public const string GetAllTransactions = "Transaction/GetAllTransactions";
         public const string GetAllUsers = "User/GetAllUsers";
-        public const string GetUser = "User/GetUser";
+        public const string GetUserByEmail = "User/GetUserByEmail";
+        public const string GetUserByID = "User/GetUserByID";
     }
 }
