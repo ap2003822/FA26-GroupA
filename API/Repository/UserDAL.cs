@@ -164,7 +164,7 @@ namespace AllianceInventoryApi.Repository
 
         #region EditUser
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [AllowAnonymous]
         public async Task<GetUserResponseModel> EditUser(UserModel user)
         {
             // Set up instance of Response Object
@@ -173,7 +173,7 @@ namespace AllianceInventoryApi.Repository
             try
             {
                 // Get the one user
-                var result = await _context.User.SingleOrDefaultAsync(u => u.User_id == user.User_id);
+                var result = await _context.User.SingleOrDefaultAsync(u => u.User_Email == user.User_Email);
 
 
                 // Check if result is null

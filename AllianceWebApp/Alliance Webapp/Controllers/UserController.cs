@@ -179,7 +179,7 @@ public class UserController : Controller
         {
             var strSerializedData = string.Empty;
             ServiceHelper objService = new ServiceHelper();
-            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetItemById + "?User_Email=" + email , false, string.Empty).ConfigureAwait(true);
+            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetUser + "?email=" + email , false, string.Empty).ConfigureAwait(true);
             ResponseModel = JsonConvert.DeserializeObject<GetUserresponseModelcs>(response);
         }
         catch (Exception ex)

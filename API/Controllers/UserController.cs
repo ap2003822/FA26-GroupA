@@ -190,15 +190,15 @@ namespace AllianceInventoryApi.Controllers
         }
         #endregion
 
-        #region Get User By ID
+        #region Get User By Email
         [HttpGet("GetUser", Name = "GetUser")]
         [AllowAnonymous]
-        public async Task<GetUserResponseModel> GetUserById(string email)
+        public async Task<GetUserResponseModel> GetUserByEmail(string email)
         {
             GetUserResponseModel response = new GetUserResponseModel();
             try
             {
-                if (email != null || !email.IsWhiteSpace())
+                if (!string.IsNullOrWhiteSpace(email))
                 {
                     UserModel RequestedUser = await repository.FindUserByEmail(email).ConfigureAwait(true);
 
@@ -234,7 +234,7 @@ namespace AllianceInventoryApi.Controllers
         #endregion
 
         #region Edit User
-        [Authorize(Roles = "Admin")]
+        [AllowAnonymous]
         [HttpPost("UpdateUser", Name = "UpdateUser")]
         public async Task<GetUserResponseModel> UpdateUser(UserModel user)
         {
