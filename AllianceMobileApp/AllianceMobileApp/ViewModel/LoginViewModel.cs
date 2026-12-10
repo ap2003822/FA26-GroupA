@@ -30,6 +30,7 @@ namespace AllianceMobileApp.ViewModel
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password)) {
                 //Error Message
                 Console.WriteLine("Username & Password Must not be Null");
+                await Shell.Current.DisplayAlertAsync("Username & Password Can't be Null", "Please Fill in a Username and Password!", "Close");
                 return;
             }
             try
@@ -44,7 +45,7 @@ namespace AllianceMobileApp.ViewModel
                 else
                 {
                     //Display Error Message
-
+                    await Shell.Current.DisplayAlertAsync("User not returned!", "Uh oh! Seems the api hasn't returned your account, please try again later!", "Close");
                     return;
                 }
             }
