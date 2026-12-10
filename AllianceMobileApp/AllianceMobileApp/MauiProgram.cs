@@ -31,10 +31,13 @@ namespace AllianceMobileApp
                     client.DefaultRequestHeaders.Add("Accept", "application/json");
                 });
 
-            //Leaving This here for Posterity, if we ever have issues with too many calls flooding the sockets implementing this *may(??)* Help
+
+
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
+            builder.Services.AddTransient<Login>();
+            builder.Services.AddTransient<LoginViewModel>();
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<MainPageViewModel>();
             builder.Services.AddTransient<BarcodeScanIn>();

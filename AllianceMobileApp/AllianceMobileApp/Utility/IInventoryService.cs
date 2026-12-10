@@ -13,5 +13,14 @@ namespace AllianceMobileApp.Utility
 
         [Get("/Item/GetItem?={Id}")]
         Task<GetItemResponseModel> GetItem(int Id);
+
+        [Post("/User/LoginUser")]
+        Task<IApiResponse<LoginResponseModel>> Login([Body] UserModel userModel);
+        
+        [Post("/Item/AddSupplyStock?={}")]
+        Task<ChangeStockResponseModel> AddSupplyStock(int item_Id, int amountToAdd);
+
+
+        //[Post("/User/LoginUser?=")]
     }
 }

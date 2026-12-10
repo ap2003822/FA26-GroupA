@@ -9,9 +9,14 @@
 
     <ShellContent
         Title="Home"
+        ContentTemplate="{DataTemplate Views:Login}"
+        Route="Login" />
+    
+    <ShellContent
+        Title="Main"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
-
+    
     <ShellContent
         Title="Barcode"
         ContentTemplate="{DataTemplate Views:BarcodeScanIn}"
