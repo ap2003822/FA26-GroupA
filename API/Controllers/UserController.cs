@@ -286,6 +286,10 @@ namespace AllianceInventoryApi.Controllers
             {
                 if (user != null)
                 {
+                    if (!string.IsNullOrWhiteSpace(user.User_Password)) 
+                    { 
+                        user.User_Password = PasswordHelper.Hash(user, user.User_Password);
+                    }
                     response = await repository.EditUser(user).ConfigureAwait(true);
                 }
                 else

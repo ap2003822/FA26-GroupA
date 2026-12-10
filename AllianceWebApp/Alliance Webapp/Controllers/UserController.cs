@@ -196,13 +196,16 @@ public class UserController : Controller
         return View(ResponseModel);
     }
     [HttpPost]
-    public async Task<IActionResult> EditUser(UserModel model)
+    public async Task<IActionResult> EditUser([Bind(Prefix = "User")] UserModel model)
     {
-        if (model == null)
+        if (model== null)
         {
             TempData["Error"] = "Invalid request.";
             return RedirectToAction("Index", "Item");
         }
+        model.User_Password ??= "";
+        model.User_Role ??= "";
+        model.User_Email ??= "";
 
         var client = _factory.CreateClient("Api");   // the same client your login action uses
         var result = await client.PostAsJsonAsync("User/UpdateUser", model);
@@ -212,7 +215,18 @@ public class UserController : Controller
             TempData["Error"] = "Could not save changes.";
             return RedirectToAction("Index", "Item");
         }
-        var body = await result.Content.ReadFromJsonAsync<GetUserresponseModelcs>();
+        var raw = await result.Content.ReadAsStringAsync();
+        Console.WriteLine("UpdateUser reply: " + raw);
+
+        GetUserresponseModelcs? body = null;
+        try
+        {
+            body = JsonConvert.DeserializeObject<GetUserresponseModelcs>(raw);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("UpdateUser parse failed: " + ex.Message);
+        }
 
         if (!result.IsSuccessStatusCode || body == null || !body.Status)
         {
