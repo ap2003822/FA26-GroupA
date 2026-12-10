@@ -25,7 +25,7 @@ namespace AllianceInventoryApi.Controllers
         }
         #region Get All Transactions
         [HttpGet("GetAllTransactions", Name = "GetAllTransactions")]
-        [AllowAnonymous] // This should be changed to [Authorize(Roles = "Admin")] after testing
+        [AllowAnonymous]
         public async Task<GetAllTransactionResponseModel> GetAllTransactions()
         {
             GetAllTransactionResponseModel response = new GetAllTransactionResponseModel();
@@ -47,7 +47,7 @@ namespace AllianceInventoryApi.Controllers
                 {
                     //there has been an error
                     response.Status = false;
-                    response.Message = "Get Failed";
+                    response.Message = "Empty List";
                     response.StatusCode = 0;
                 }
 
@@ -55,7 +55,7 @@ namespace AllianceInventoryApi.Controllers
             catch (Exception ex)
             {
                 response.Status = false;
-                response.Message = "Get Failed";
+                response.Message = "Catch Error";
                 response.StatusCode = 0;
                 //there has been an error
                 // Just keep during testing/building
@@ -64,35 +64,5 @@ namespace AllianceInventoryApi.Controllers
             return response;
         }
         #endregion
-        //#region Add Transaction To Database
-        //[HttpPost("AddTransaction", Name = "AddTransaction")]
-        //[AllowAnonymous] // This should be changed to [Authorize(Roles = "Admin")] after
-        //public async Task<ChangeStockResponseModel> AddTransaction(TransactionModel transaction)
-        //{
-        //    ChangeStockResponseModel response = new ChangeStockResponseModel();
-        //    try
-        //    {
-        //        response = await repository.ChangeStockNumber(transaction.User_Email, transaction.Item_Name, transaction.);
-        //        if (response.StatusCode == 200)
-        //        {
-        //            response.Status = true;
-        //            response.Message = "Transaction Added Successfully";
-        //        }
-        //        else
-        //        {
-        //            response.Status = false;
-        //            response.Message = "Failed to add transaction";
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        response.Status = false;
-        //        response.Message = "Failed to add transaction";
-        //        response.StatusCode = 0;
-        //        Console.WriteLine(ex.Message);
-        //    }
-        //    return response;
-        //}
-        //#endregion
     }
 }
