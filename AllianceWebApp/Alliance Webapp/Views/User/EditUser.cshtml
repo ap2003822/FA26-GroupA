@@ -49,7 +49,8 @@
 			</select>
 		</div>
         <input type="hidden" asp-for="User.User_ID" />
-        <div class="mb-3" hidden="hidden">
+			// Admin canreset the password if the user forgot it, but they cannot see the current password
+        <div class="mb-3">
             <label asp-for="User.User_Password" class="form-label">New password</label>
             <input asp-for="User.User_Password" type="password" value="" class="form-control" />
         </div>

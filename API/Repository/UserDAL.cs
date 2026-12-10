@@ -209,7 +209,7 @@ namespace AllianceInventoryApi.Repository
             try
             {
                 // Get the one user
-                var result = await _context.User.SingleOrDefaultAsync(u => u.User_Email == user.User_Email);
+                var result = await _context.User.SingleOrDefaultAsync(u => u.User_id == user.User_id);
 
 
                 // Check if result is null
@@ -223,9 +223,14 @@ namespace AllianceInventoryApi.Repository
                 }
 
                 // load object w/ data want to change
-                result.User_Email = user.User_Email;
-                result.User_Password = user.User_Password;
-                result.User_Role = user.User_Role;
+                if (!string.IsNullOrWhiteSpace(user.User_Email))
+                    result.User_Email = user.User_Email;
+
+                if (!string.IsNullOrWhiteSpace(user.User_Password))
+                    result.User_Password = user.User_Password;
+
+                if (user.User_Role == "Admin" || user.User_Role == "User")
+                    result.User_Role = user.User_Role;
 
                 // save it in database
                 await _context.SaveChangesAsync();

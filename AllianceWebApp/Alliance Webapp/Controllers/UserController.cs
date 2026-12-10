@@ -201,11 +201,11 @@ public class UserController : Controller
         if (model== null)
         {
             TempData["Error"] = "Invalid request.";
-            return RedirectToAction("Index", "Item");
+            return RedirectToAction("EditUser", "User");
         }
         model.User_Password ??= "";
         model.User_Role ??= "";
-        model.User_Email ??= "";
+        model.User_Email ??="";
 
         var client = _factory.CreateClient("Api");   // the same client your login action uses
         var result = await client.PostAsJsonAsync("User/UpdateUser", model);
@@ -213,10 +213,9 @@ public class UserController : Controller
         {
             Console.WriteLine("UpdateUser failed: " + await result.Content.ReadAsStringAsync());
             TempData["Error"] = "Could not save changes.";
-            return RedirectToAction("Index", "Item");
+            return RedirectToAction("EditUser", "User");
         }
         var raw = await result.Content.ReadAsStringAsync();
-        Console.WriteLine("UpdateUser reply: " + raw);
 
         GetUserresponseModelcs? body = null;
         try
@@ -231,11 +230,11 @@ public class UserController : Controller
         if (!result.IsSuccessStatusCode || body == null || !body.Status)
         {
             TempData["Error"] = body?.Message ?? "Could not save changes.";
-            return RedirectToAction("Index", "Item");
+            return RedirectToAction("EditUser", "User");
         }
 
         TempData["Message"] = "User updated.";
-        return RedirectToAction("Index", "Item");
+        return RedirectToAction("EditUser", "User");
     }
 
 }

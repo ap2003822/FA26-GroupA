@@ -278,7 +278,7 @@ namespace AllianceInventoryApi.Controllers
 
         #region Edit User
         [AllowAnonymous]
-        [HttpPost("EditUser", Name = "EditUser")]
+        [HttpPost("UpdateUser", Name = "UpdateUser")]
         public async Task<GetUserResponseModel> UpdateUser(UserModel user)
         {
             GetUserResponseModel response = new GetUserResponseModel();
