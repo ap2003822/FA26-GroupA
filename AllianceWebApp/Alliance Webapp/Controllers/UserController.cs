@@ -22,6 +22,7 @@ public class UserController : Controller
     // Matches the API's LoginResponseModel
     private record ApiLoginResponse(bool Status, string? Message, string? AuthToken);
 
+    #region login/logout
     [HttpGet]
     public IActionResult Login(string? returnUrl = null) =>
         View(new LoginViewModel { ReturnUrl = returnUrl });
@@ -107,6 +108,9 @@ public class UserController : Controller
         await HttpContext.SignOutAsync();   // deletes the cookie
         return RedirectToAction("Login");
     }
+    #endregion
+
+    #region Admin Control
     public IActionResult Admin()
     {
         return View();   // looks for Views/User/Admin.cshtml
@@ -246,8 +250,8 @@ public class UserController : Controller
         }
 
         return RedirectToAction("EditUser", "User", new { id = model.User_ID });
-        return RedirectToAction("EditUser", "User");
 
     }
+    #endregion 
 
 }

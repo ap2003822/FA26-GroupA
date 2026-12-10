@@ -212,12 +212,16 @@ namespace Alliance_Webapp.Controllers
 
         #region barcode
         [HttpGet]
-        public async Task<IActionResult> Barcode(int id)
+        public ActionResult Barcode(int id, int serialnumber)
         {
-            Item? item = /* same call as ItemDetail */ null;
-            if (item == null || item.Item_Serial_Number == null) return NotFound();
+            // error handling: if the serial number is 0, return an error message and redirect to the index page
+            if (serialnumber == 0)
+            {
+                TempData["Error"] = "Cannot Make Barcode. Does the item have a serial number?";
+                return RedirectToAction("ItemDetail", new { id = id });
+            }
 
-            string text = item.Item_Serial_Number.Value.ToString();
+            string text = serialnumber.ToString();
 
             var writer = new BarcodeWriter
             {
