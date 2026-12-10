@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="AllianceMobileApp.Views.ItemDetails"
+             Title="ItemDetails">
+    <VerticalStackLayout>
+        <Label 
+            Text="{Binding Item.Item_Serial_Number}"
+            VerticalOptions="Center" 
+            HorizontalOptions="Center" />
+        <Label Text="{Binding Item.Item_Name}"/>
+        <Label Text="{Binding Item.Item_Unit_Amount}"/>
+        <Label Text="{Binding Item.Item_Desc}"/>
+        <Label Text="{Binding Item.Item_Notes}"/>
+        <Label Text="{Binding Item.Item_Purchase_Date}"/>
+        <Label Text="{Binding Item.Item_Service_Date}"/>
+        <Label Text="{Binding Item.Item_Low_ALert_Number}"/>
+    </VerticalStackLayout>
+</ContentPage>

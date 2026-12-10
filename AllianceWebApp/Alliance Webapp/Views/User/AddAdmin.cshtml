@@ -1,0 +1,28 @@
+﻿@using Alliance_Webapp.Models
+@model GetUserresponseModelcs
+@{ ViewData["Title"] = "Edit User"; }
+
+<h2>Edit User</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="EditUser" method="post" style="max-width:500px">
+    <input type="hidden" asp-for="User.User_ID" />
+
+    <div class="mb-3">
+        <label asp-for="User.User_Email" class="form-label">Email</label>
+        <input asp-for="User.User_Email" type="email" class="form-control" required readonly/>
+        <span asp-validation-for="User.User_Email" class="text-danger"></span>
+
+    </div>
+    <div class="mb-3"> -- Move to AddAdmin Page
+        <label asp-for="User.User_Role" class="form-label">Role</label>
+        <select asp-for="User.User_Role" class="form-select">
+            <option value="User">User</option>
+            <option value="Admin">Admin</option>
+        </select>
+    </div>
+</form>

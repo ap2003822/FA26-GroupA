@@ -63,6 +63,9 @@ public class UserController : Controller
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(login.AuthToken);
         var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
         var role = jwt.Claims.FirstOrDefault(c => c.Type == "role")?.Value;
+        var id = jwt.Subject;
+
+
 
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(role))
         {
@@ -72,8 +75,9 @@ public class UserController : Controller
 
         var claims = new List<Claim>
 {
-    new(ClaimTypes.Name, email),
-    new(ClaimTypes.Role, role)
+     new(ClaimTypes.Name, email),
+    new(ClaimTypes.Role, role),
+    new(ClaimTypes.NameIdentifier, id)
 };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
@@ -155,4 +159,95 @@ public class UserController : Controller
         return View(ResponseModel);
 
     }
+
+    public async Task<IActionResult> Users()
+    {
+        GetAllUserResponseModel ResponseModel = null;
+        try
+        {
+            var strSerializedData = string.Empty;
+            ServiceHelper objService = new ServiceHelper();
+            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetAllUsers, false, string.Empty).ConfigureAwait(true);
+            ResponseModel = JsonConvert.DeserializeObject<GetAllUserResponseModel>(response);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("GetAllItems API " + ex.Message);
+        }
+        return View(ResponseModel);
+    }
+    [HttpGet]
+    public async Task<IActionResult> EditUser(int id)
+    {
+        GetUserresponseModelcs ResponseModel = new GetUserresponseModelcs();
+        try
+        {
+            var strSerializedData = string.Empty;
+            ServiceHelper objService = new ServiceHelper();
+            string response = await objService.GetRequest(strSerializedData, ConstantValues.GetUserByID + "?id=" + id , false, string.Empty).ConfigureAwait(true);
+            Console.WriteLine("EditUser raw response: " + response);
+            ResponseModel = JsonConvert.DeserializeObject<GetUserresponseModelcs>(response);
+            Console.WriteLine($"EditUser id={id}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("GetItem API" + ex.Message);
+        }
+        return View(ResponseModel);
+    }
+    [HttpPost]
+    public async Task<IActionResult> EditUser([Bind(Prefix = "User")] UserModel model)
+    {
+        if (model== null)
+        {
+            TempData["Error"] = "Invalid request.";
+            return RedirectToAction("EditUser", "User");
+        }
+        model.User_Password ??= "";
+        model.User_Role ??= "";
+        model.User_Email ??="";
+
+        var client = _factory.CreateClient("Api");   // the same client your login action uses
+        var result = await client.PostAsJsonAsync("User/UpdateUser", model);
+        if (!result.IsSuccessStatusCode)
+        {
+            Console.WriteLine("UpdateUser failed: " + await result.Content.ReadAsStringAsync());
+            TempData["Error"] = "Could not save changes.";
+            return RedirectToAction("EditUser", "User");
+        }
+        var raw = await result.Content.ReadAsStringAsync();
+
+        GetUserresponseModelcs? body = null;
+        try
+        {
+            body = JsonConvert.DeserializeObject<GetUserresponseModelcs>(raw);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("UpdateUser parse failed: " + ex.Message);
+        }
+
+        if (!result.IsSuccessStatusCode || body == null || !body.Status)
+        {
+            TempData["Error"] = body?.Message ?? "Could not save changes.";
+            return RedirectToAction("EditUser", "User");
+        }
+
+        TempData["Message"] = "User updated.";
+        bool isSelf = model.User_ID.ToString() == User.FindFirstValue(ClaimTypes.NameIdentifier);
+        bool emailChanged = !string.Equals(model.User_Email, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+        bool passwordChanged = !string.IsNullOrWhiteSpace(model.User_Password);
+
+        if (isSelf && (emailChanged || passwordChanged))
+        {
+            TempData["Message"] = "Account updated. Please log in again.";
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction("Login", "User");
+        }
+
+        return RedirectToAction("EditUser", "User", new { id = model.User_ID });
+        return RedirectToAction("EditUser", "User");
+
+    }
+
 }

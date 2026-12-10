@@ -1,10 +1,13 @@
-﻿using AllianceInventoryApi.API.Data;
+﻿using System.Data;
+using AllianceInventoryApi.API.Data;
 using AllianceInventoryApi.API.IRepository;
 using AllianceInventoryApi.API.Models;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.Sqlite;
-using System.Data;
 using AllianceInventoryApi.Models;
+using AllianceInventoryApi.Repository;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace AllianceInventoryApi.API.Repository
 {
@@ -298,6 +301,65 @@ public List<Item> RestockCheck()
                 New_Value = newAmount.ToString()
             });
             return true;
+        }
+        #endregion
+
+        #region Edit Item
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<GetItemResponseModel> UpdateItem(Item item)
+        {
+            // Set up instance of Response Object
+            var response = new GetItemResponseModel();
+
+            try
+            {
+                // Get the one user
+                var result = await _context.Item.SingleOrDefaultAsync(i => i.Item_ID == item.Item_ID);
+
+
+                // Check if result is null
+                if (result == null)
+                {
+                    Console.WriteLine($"UpdateUserRecord--- User Not Found");
+                    response.Status = false;
+                    response.StatusCode = 500;
+                    response.Message = "Update failed";
+                    return response;
+                }
+
+                // load object w/ data want to change
+                result.Item_Name = item.Item_Name;
+                result.Item_Desc = item.Item_Desc;
+                result.Item_Low_ALert_Number = item.Item_Low_ALert_Number;
+                result.Item_Notes = item.Item_Notes;
+                result.Item_Purchase_Date = item.Item_Purchase_Date;
+                result.Item_Service_Date = item.Item_Service_Date;
+                result.Item_Serial_Number = item.Item_Serial_Number;
+
+                if (item.Item_Image != null && item.Item_Image.Length > 0)
+                    result.Item_Image = item.Item_Image;
+
+
+                // save it in database
+                await _context.SaveChangesAsync();
+
+                // Response is good
+                response.StatusCode = 200;
+                response.Message = "Update successful";
+                response.Status = true;
+                response.Item = result;
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"UpdateItem--- {ex.Message}");
+                response.Status = false;
+                response.StatusCode = 500;
+                response.Message = "Update failed";
+                return response;
+            }
         }
         #endregion
     }

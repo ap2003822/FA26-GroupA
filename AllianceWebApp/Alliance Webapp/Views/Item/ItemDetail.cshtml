@@ -55,6 +55,10 @@
             data-title="Subtract stock" data-url="@Url.Action("SubtractStock", "Item")">
         Subtract stock
     </button>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="Item" asp-action="EditItem" asp-route-id="@Model.Item.Item_ID" class="btn btn-outline-primary">Edit</a>
+    }
     <div class="modal fade" id="stockModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

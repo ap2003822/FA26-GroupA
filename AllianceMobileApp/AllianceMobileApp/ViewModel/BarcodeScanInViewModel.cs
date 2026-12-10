@@ -16,7 +16,7 @@ namespace AllianceMobileApp.ViewModel
 
         //    barcodeView.Options = new BarcodeReaderOptions
         //    {
-        //        Formats = BarcodeFormat.Aztec,
+        //        Formats = BarcodeFormat.DataMatrix,
         //        AutoRotate = true,
         //        Multiple = false,
         //        DelayBetweenAnalyzingFrames = 300,

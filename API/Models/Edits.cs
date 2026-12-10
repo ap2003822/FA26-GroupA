@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace AllianceInventoryApi.API.Models
+namespace AllianceInventoryApi.API.Models;
+
+public class Edits
 {
 
     public class Edit

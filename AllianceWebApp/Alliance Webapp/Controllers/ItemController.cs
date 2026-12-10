@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Text.Json.Serialization;
 using Alliance_Webapp.Models;
-using Newtonsoft.Json;
-using Alliance_Webapp.Utility;
 using Alliance_Webapp.Pages;
-using System.Text.Json.Serialization;
+using Alliance_Webapp.Utility;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 
 namespace Alliance_Webapp.Controllers
 {
@@ -62,8 +63,7 @@ namespace Alliance_Webapp.Controllers
         public Task<IActionResult> SubtractStock(int itemId, int amount) =>
             ChangeStock("Item/SubtractSupplyStock", "amountToSubtract", itemId, amount, "Removed");
 
-        private async Task<IActionResult> ChangeStock(
-            string route, string amountName, int itemId, int amount, string verb)
+        private async Task<IActionResult> ChangeStock(string route, string amountName, int itemId, int amount, string verb)
         {
             if (amount <= 0)
             {
@@ -157,6 +157,44 @@ namespace Alliance_Webapp.Controllers
 
             TempData["Message"] = $"Added {item.Item_Name}.";
             return RedirectToAction(nameof(Index));
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> EditItem(int id)
+        {
+            var client = _httpClientFactory.CreateClient("Api");
+            var response = await client.GetFromJsonAsync<GetItemResponseModel>($"Item/GetItem?Id={id}");
+
+            Item? item = response?.Item;
+            if (item == null) return NotFound();
+            return View(item);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        public async Task<IActionResult> EditItem(Item model, IFormFile? imageFile)
+        {
+            // Only send an image if a new one was chosen; null means "keep the old one"
+            model.Item_Image = null;
+            if (imageFile != null && imageFile.Length > 0)
+            {
+                using var ms = new MemoryStream();
+                await imageFile.CopyToAsync(ms);
+                model.Item_Image = ms.ToArray();
+            }
+
+            var client = _httpClientFactory.CreateClient("Api");
+            var result = await client.PostAsJsonAsync("Item/UpdateItem", model);
+
+            if (!result.IsSuccessStatusCode)
+            {
+                TempData["Error"] = "Could not save changes.";
+                return View(model);
+            }
+
+            TempData["Message"] = "Item updated.";
+            return RedirectToAction("ItemDetail", new { id = model.Item_ID });
         }
     }
 
