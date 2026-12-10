@@ -8,6 +8,10 @@ namespace AllianceInventoryApi.IRepository
     {
         Task<LoginResponseModel> LoginUser(UserModel tokenData);
         Task<UserModel> FindUserByEmail(string email);
+        Task<UserModel> FindUserByID(int id);
         Task<AddUserResponseModel> AddUser(UserModel user);
+        List<UserModel> GetAllUsers();
+        Task<GetUserResponseModel> EditUser(UserModel user);
+
     }
 }

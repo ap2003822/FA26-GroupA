@@ -1,0 +1,52 @@
+﻿@using Alliance_Webapp.Models
+@model Item
+@{ ViewData["Title"] = "Edit Item"; }
+
+<h2>Edit @Model.Item_Name</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="EditItem" method="post" enctype="multipart/form-data" style="max-width:600px">
+    <input type="hidden" asp-for="Item_ID" />
+
+    <div class="mb-3">
+        <label asp-for="Item_Name" class="form-label">Name</label>
+        <input asp-for="Item_Name" class="form-control" required value="@Model.Item_Name"/>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Item_Desc" class="form-label">Description</label>
+        <textarea asp-for="Item_Desc" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Item_Serial_Number" class="form-label">Serial Number</label>
+        <input asp-for="Item_Serial_Number" class="form-control" />
+    </div>
+    <div class="row">
+        <div class="col mb-3">
+            <label asp-for="Item_Purchase_Date" class="form-label">Purchase Date</label>
+            <input asp-for="Item_Purchase_Date" type="date" class="form-control" />
+        </div>
+        <div class="col mb-3">
+            <label asp-for="Item_Service_Date" class="form-label">Service Date</label>
+            <input asp-for="Item_Service_Date" type="date" class="form-control" />
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Item_Low_ALert_Number" class="form-label">Low Alert</label>
+        <input asp-for="Item_Low_ALert_Number" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Item_Notes" class="form-label">Notes</label>
+        <textarea asp-for="Item_Notes" class="form-control" rows="2"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Replace image (optional)</label>
+        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="ItemDetail" asp-route-id="@Model.Item_ID" class="btn btn-secondary">Cancel</a>
+</form>

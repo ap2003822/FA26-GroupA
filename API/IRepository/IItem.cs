@@ -1,5 +1,6 @@
 ﻿using AllianceInventoryApi.API.Models;
 using AllianceInventoryApi.Models;
+using AllianceInventoryApi.Repository;
 
 namespace AllianceInventoryApi.API.IRepository
 {
@@ -15,6 +16,7 @@ namespace AllianceInventoryApi.API.IRepository
         Task<GetItemResponseModel>AddItem(Item item);
         Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd, string userEmail);
         Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail);
+        Task<GetItemResponseModel> UpdateItem(Item item);
 
     }
 }

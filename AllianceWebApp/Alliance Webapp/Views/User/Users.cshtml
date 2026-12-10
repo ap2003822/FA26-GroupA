@@ -1,0 +1,54 @@
+﻿@using Alliance_Webapp.Models;
+@model GetAllUserResponseModel;
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <h2>Items</h2>
+    <table class="table table-sm table-striped table-bordered m-2 table-hover">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null)
+            {
+                @if (Model.UserList != null)
+                {
+                    @if (Model.UserList.Count != 0)
+                    { 
+                        @foreach (var user in Model.UserList)
+                        {
+                            <tr class="position-relative">
+                                <td>@user.User_Email</td>
+                                <td>@user.User_Role</td>
+                                <td><a class="stretched-link" asp-controller="User" asp-action="EditUser" asp-route-id="@user.User_ID"></a></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5">Empty</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5">Uh oh! Something went wrong!</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5">Uh oh! Something went wrong!</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
