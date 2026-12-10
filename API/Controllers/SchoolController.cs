@@ -20,7 +20,7 @@ namespace AllianceInventoryApi.Controllers
             repository = repo;
             this.config = config;
         }
-
+        #region Get All Schools
         [HttpGet("GetAllSchools", Name = "GetAllSchools")]
         [AllowAnonymous]
         public async Task<GetAllSchoolResponseModel> GetAllSchools()
@@ -60,5 +60,39 @@ namespace AllianceInventoryApi.Controllers
             }
             return response;
         }
+        #endregion
+
+        #region get school by id
+        [HttpGet("GetSchoolById", Name = "GetSchoolById")]
+        [AllowAnonymous]
+        public async Task<GetSchoolResponseModel> GetSchoolById(int schoolId)
+        {
+            GetSchoolResponseModel response = new GetSchoolResponseModel();
+            try
+            {
+                var school = await repository.GetSchoolById(schoolId).ConfigureAwait(true);
+                if (school != null)
+                {
+                    response.Status = true;
+                    response.StatusCode = 200;
+                    response.school = school;
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Message = "School not found";
+                    response.StatusCode = 404;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "Error retrieving school";
+                response.StatusCode = 500;
+                Console.WriteLine(ex.Message);
+            }
+            return response;
+        }
+        #endregion
     }
 }

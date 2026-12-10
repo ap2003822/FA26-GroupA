@@ -1,6 +1,13 @@
-﻿using AllianceInventoryApi.API.Data;
+﻿using System.Data;
+using AllianceInventoryApi.API.Data;
+using AllianceInventoryApi.API.Models;
 using AllianceInventoryApi.IRepository;
 using AllianceInventoryApi.Models;
+using AllianceInventoryApi.Repository;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace AllianceInventoryApi.Repository
@@ -41,6 +48,41 @@ namespace AllianceInventoryApi.Repository
                 Console.WriteLine("GetAllSchools --- " + ex.Message);
                 throw;
             }
+        }
+        #endregion
+
+        #region Get School By Id
+        public async Task<SchoolModel> GetSchoolById(int id)
+        {
+            SchoolModel? RequestedItem = null;
+
+            try
+            {
+                if (id > 0)
+                {
+                    RequestedItem = await Task.Run(() =>
+                    {
+                        var query = _context.School.SingleOrDefault(x => x.School_Id == id);
+
+                        if (query != null)
+                        {
+                            return new SchoolModel
+                            {
+                                School_Id = query.School_Id,
+                                School_Name = query.School_Name,
+                            };
+                        }
+                        return new SchoolModel();
+                    });
+
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+
+            return RequestedItem ?? new SchoolModel();
         }
         #endregion
     }
