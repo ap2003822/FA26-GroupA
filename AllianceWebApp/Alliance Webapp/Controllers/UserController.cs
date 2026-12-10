@@ -234,7 +234,20 @@ public class UserController : Controller
         }
 
         TempData["Message"] = "User updated.";
+        bool isSelf = model.User_ID.ToString() == User.FindFirstValue(ClaimTypes.NameIdentifier);
+        bool emailChanged = !string.Equals(model.User_Email, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+        bool passwordChanged = !string.IsNullOrWhiteSpace(model.User_Password);
+
+        if (isSelf && (emailChanged || passwordChanged))
+        {
+            TempData["Message"] = "Account updated. Please log in again.";
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction("Login", "User");
+        }
+
+        return RedirectToAction("EditUser", "User", new { id = model.User_ID });
         return RedirectToAction("EditUser", "User");
+
     }
 
 }
