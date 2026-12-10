@@ -95,6 +95,7 @@ namespace AllianceInventoryApi.Repository
             return user ?? new UserModel();
         }
         #endregion
+
         #region FindUserByID
         public async Task<UserModel> FindUserByID(int id)
         {
@@ -132,6 +133,7 @@ namespace AllianceInventoryApi.Repository
             return user ?? new UserModel();
         }
         #endregion
+
         #region Add User
         public async Task<AddUserResponseModel> AddUser(UserModel user)
         {
