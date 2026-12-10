@@ -55,6 +55,11 @@
             data-title="Subtract stock" data-url="@Url.Action("SubtractStock", "Item")">
         Subtract stock
     </button>
+    <a asp-controller="Item" asp-action="Barcode"
+       asp-route-id="@Model.Item.Item_ID"
+       asp-route-serialnumber="@Model.Item.Item_Serial_Number"
+       class="btn btn-primary">Download barcode</a>
+   
     @if (User.IsInRole("Admin"))
     {
         <a asp-controller="Item" asp-action="EditItem" asp-route-id="@Model.Item.Item_ID" class="btn btn-outline-primary">Edit</a>

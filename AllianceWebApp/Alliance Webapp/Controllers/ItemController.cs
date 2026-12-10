@@ -5,6 +5,9 @@ using Alliance_Webapp.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using SkiaSharp;
+using ZXing;
+using ZXing.SkiaSharp;
 
 namespace Alliance_Webapp.Controllers
 {
@@ -34,7 +37,7 @@ namespace Alliance_Webapp.Controllers
             }
             return View(ResponseModel);
         }
-
+        #region Item Detail
         [HttpGet]
         public async Task<IActionResult> ItemDetail(int id)
         {
@@ -52,7 +55,11 @@ namespace Alliance_Webapp.Controllers
             }
             return View(ResponseModel);
         }
+        #endregion
+
+        #region change stock
         // Theese three methods are used to add or subtract stock from an item. They call the ChangeStock method, which handles the actual API request and error handling.
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public Task<IActionResult> AddStock(int itemId, int amount) =>
@@ -100,7 +107,10 @@ namespace Alliance_Webapp.Controllers
 
             return RedirectToAction("ItemDetail", new { id = itemId });
         }
-      public IActionResult AddItem() => View();
+        #endregion
+
+        #region add item
+        public IActionResult AddItem() => View();
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -158,7 +168,9 @@ namespace Alliance_Webapp.Controllers
             TempData["Message"] = $"Added {item.Item_Name}.";
             return RedirectToAction(nameof(Index));
         }
+        #endregion
 
+        #region edit item
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> EditItem(int id)
@@ -196,6 +208,34 @@ namespace Alliance_Webapp.Controllers
             TempData["Message"] = "Item updated.";
             return RedirectToAction("ItemDetail", new { id = model.Item_ID });
         }
+        #endregion
+
+        #region barcode
+        [HttpGet]
+        public ActionResult Barcode(int id, int serialnumber)
+        {
+            // error handling: if the serial number is 0, return an error message and redirect to the index page
+            if (serialnumber == 0)
+            {
+                TempData["Error"] = "Cannot Make Barcode. Does the item have a serial number?";
+                return RedirectToAction("ItemDetail", new { id = id });
+            }
+
+            string text = serialnumber.ToString();
+
+            var writer = new BarcodeWriter
+            {
+                Format = BarcodeFormat.CODABAR,
+                Options = new ZXing.Common.EncodingOptions { Width = 400, Height = 150, Margin = 10 }
+            };
+
+            using var bitmap = writer.Write(text);
+            using var image = SKImage.FromBitmap(bitmap);
+            using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+
+            return File(data.ToArray(), "image/png", $"barcode-{text}.png");
+        }
+        #endregion
     }
 
 }
