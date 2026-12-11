@@ -10,6 +10,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AllianceInventoryApi.Controllers
 {
+    [ApiController]
+    [Route("[controller]")]
+    [AllowAnonymous]
     public class SchoolController : Controller
     {
         private readonly ISchool repository;
@@ -92,6 +95,30 @@ namespace AllianceInventoryApi.Controllers
                 Console.WriteLine(ex.Message);
             }
             return response;
+        }
+        #endregion
+
+        #region add school
+        [Authorize(Roles = "Admin")]
+        [HttpPost("AddSchool", Name = "AddSchool")]
+        public async Task<IActionResult> AddSchool(string name)
+        {
+            if (!await repository.AddSchool(name))
+                return BadRequest("Could not add school (empty name or it already exists).");
+
+            return Ok();
+        }
+        #endregion
+
+        #region EditSchool
+        [Authorize(Roles = "Admin")]
+        [HttpPost("UpdateSchool", Name = "UpdateSchool")]
+        public async Task<IActionResult> UpdateSchool(int id, string name)
+        {
+            if (!await repository.UpdateSchool(id, name))
+                return BadRequest("Could not update school (not found, empty name, or name already used).");
+
+            return Ok();
         }
         #endregion
     }

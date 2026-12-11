@@ -96,7 +96,26 @@ namespace AllianceInventoryApi.Repository
             bool exists = await _context.School.AnyAsync(s => s.School_Name == name);
             if (exists) return false;
 
-            _context.School.Add(new SchoolModel { School_Name = name });   // use your API school class name
+            _context.School.Add(new SchoolModel { School_Name = name });
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        #endregion
+
+        #region Edit School
+        public async Task<bool> UpdateSchool(int id, string name)
+        {
+            name = name?.Trim() ?? "";
+            if (name == "") return false;
+
+            var school = await _context.School.FindAsync(id);
+            if (school == null) return false;
+
+            // another school already using this name?
+            bool taken = await _context.School.AnyAsync(s => s.School_Name == name && s.School_Id != id);
+            if (taken) return false;
+
+            school.School_Name = name;
             await _context.SaveChangesAsync();
             return true;
         }
