@@ -1,7 +1,5 @@
 using AllianceMobileApp.Model;
 using AllianceMobileApp.Utility;
-using AllianceMobileApp.ViewModel;
-using Refit;
 using System.Runtime.CompilerServices;
 using ZXing.Net.Maui;
 
@@ -9,7 +7,7 @@ namespace AllianceMobileApp.Views;
 
 public partial class BarcodeScanIn : ContentPage
 {
-    private readonly IInventoryService _inventoryAPI = RestService.ForGenerated<IInventoryService>("https://localhost:7170/", GetItemResponseCONTEXT.Default);
+    private readonly IInventoryService _inventoryAPI;
 
     private GetItemResponseModel response;
     private Item item;
@@ -27,19 +25,19 @@ public partial class BarcodeScanIn : ContentPage
         }
     }
 
-    public BarcodeScanIn(BarcodeScanInViewModel barcodeScanInViewModel)
+    public BarcodeScanIn(IInventoryService inventoryService)
     {
         InitializeComponent();
         barcodeView.Options = new BarcodeReaderOptions
         {
-            Formats = BarcodeFormat.Aztec,
+            Formats = BarcodeFormat.Codabar,
             AutoRotate = true,
             Multiple = false,
             DelayBetweenAnalyzingFrames = 300,
             DelayBetweenContinuousScans = 1000,
             CameraResolutionSelector = SelectCameraResolution
         };
-        BindingContext = barcodeScanInViewModel;
+        _inventoryAPI = inventoryService;
     }
 
     static CameraResolution SelectCameraResolution(IReadOnlyList<CameraResolution> resolutions)

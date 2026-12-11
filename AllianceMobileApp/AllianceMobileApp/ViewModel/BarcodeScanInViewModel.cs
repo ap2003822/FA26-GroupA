@@ -1,7 +1,6 @@
 ﻿using AllianceMobileApp.Model;
 using AllianceMobileApp.Utility;
 using CommunityToolkit.Mvvm.Input;
-using Refit;
 using System;
 using System.Collections.Generic;
 using System.Text;

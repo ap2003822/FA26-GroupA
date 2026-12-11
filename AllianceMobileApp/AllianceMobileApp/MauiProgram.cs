@@ -1,6 +1,5 @@
 ﻿using AllianceMobileApp.ViewModel;
 using Microsoft.Extensions.Logging;
-using Refit;
 using Microsoft.Extensions.Http;
 using ZXing.Net.Maui.Controls;
 using CommunityToolkit.Mvvm;
@@ -24,14 +23,16 @@ namespace AllianceMobileApp
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
-            builder.Services.AddRefitGeneratedClient<IInventoryService>()
-                .ConfigureHttpClient(client =>
-                {
-                    client.BaseAddress = new Uri("https://localhost:7170");
-                    client.DefaultRequestHeaders.Add("Accept", "application/json");
-                });
+            builder.Services.AddTransient<AuthHandler>();
+            builder.Services.AddHttpClient<Utility.IInventoryService, Utility.InventoryService>(client =>
+            {
+                client.BaseAddress = new Uri("https://localhost:7170");
+            });
 
-
+            builder.Services.AddHttpClient<Utility.IInventoryService, Utility.InventoryService>(client =>
+            {
+                client.BaseAddress = new Uri("https://localhost:7170");
+            }).AddHttpMessageHandler<AuthHandler>();
 
 #if DEBUG
             builder.Logging.AddDebug();

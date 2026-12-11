@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="AllianceMobileApp.Views.ItemDetails"
-             Title="ItemDetails">
+             x:Name="Details">
+    
     <VerticalStackLayout>
         <Label 
             Text="{Binding Item.Item_Serial_Number}"
@@ -16,5 +17,16 @@
         <Label Text="{Binding Item.Item_Purchase_Date}"/>
         <Label Text="{Binding Item.Item_Service_Date}"/>
         <Label Text="{Binding Item.Item_Low_ALert_Number}"/>
+            <Button
+            x:Name="btnCheck"
+            Text="CheckIn"
+            BackgroundColor="#007AFF"
+            TextColor="White"
+            FontSize="18"
+            CornerRadius="10"
+            HeightRequest="50"
+            Command="{Binding Source={x:Reference Details}, Path=BindingContext.OnCheckInCommand}"
+            BindingContext="{Binding Source={x:Reference Details}, Path=BindingContext}"
+            />
     </VerticalStackLayout>
 </ContentPage>

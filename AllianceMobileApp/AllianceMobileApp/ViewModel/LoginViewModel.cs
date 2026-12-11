@@ -2,7 +2,6 @@
 using AllianceMobileApp.Utility;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Refit;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,7 +10,7 @@ namespace AllianceMobileApp.ViewModel
 {
     public partial class LoginViewModel : ObservableObject
     {
-        private readonly IInventoryService _inventoryAPI = RestService.ForGenerated<IInventoryService>("https://localhost:7170/", UserModelCONTEXT.Default);
+        private readonly IInventoryService _inventoryAPI;
 
         [ObservableProperty]
         private string? email;
@@ -38,7 +37,7 @@ namespace AllianceMobileApp.ViewModel
                 
                 UserModel model = new UserModel { User_id = 0, User_Email = email, User_Password = password, User_Role = "" };
                 var result = await _inventoryAPI.Login(model);
-                if (result != null && string.IsNullOrEmpty(result.Content.AuthToken))
+                if (result != null && result.StatusCode == 200)
                 {
                     await Shell.Current.GoToAsync("//MainPage");
                 }
@@ -53,6 +52,7 @@ namespace AllianceMobileApp.ViewModel
             {
                 //Display Error
                 Console.WriteLine(ex.Message);
+                await Shell.Current.DisplayAlertAsync("Error", $"{ex.Message}", "Close");
                 return;
             }
         }
