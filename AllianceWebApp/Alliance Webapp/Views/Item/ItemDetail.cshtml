@@ -55,10 +55,10 @@
                 <span class="item-detail-label">Restock Amount:</span> @Model.Item.Item_Low_ALert_Number
             </div>
             <div class="item-detail-row">
-                <span class="item-detail-label">Purchase Date:</span> @Model.Item.Item_Purchase_Date
+                <span class="item-detail-label">Purchase Date:</span> @Model.Item.Item_Purchase_Date?.ToString("MMM d, yyyy")
             </div>
             <div class="item-detail-row">
-                <span class="item-detail-label">Service Date:</span> @Model.Item.Item_Service_Date
+                <span class="item-detail-label">Service Date:</span> @Model.Item.Item_Service_Date?.ToString("MMM d, yyyy")
             </div>
 
             <div class="item-detail-actions d-flex flex-column gap-2 mt-auto align-self-end">

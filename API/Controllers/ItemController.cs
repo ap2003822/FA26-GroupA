@@ -288,8 +288,8 @@ namespace AllianceInventoryApi.API.Controllers
 
             try
             {
-                // Call update user record method in userDAL with incoming object
-                var updateResult = await repository.UpdateItem(item).ConfigureAwait(true);
+                var userEmail = User.FindFirst("email")?.Value ?? "";
+                var updateResult = await repository.UpdateItem(item, userEmail).ConfigureAwait(true);
 
                 // Check status
                 if (updateResult == null || updateResult.StatusCode == 500)
