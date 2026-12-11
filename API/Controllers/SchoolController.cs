@@ -121,5 +121,17 @@ namespace AllianceInventoryApi.Controllers
             return Ok();
         }
         #endregion
+
+        #region
+        [Authorize(Roles = "Admin")]
+        [HttpPost("DeleteSchool", Name = "DeleteSchool")]
+        public async Task<IActionResult> DeleteSchool(int id)
+        {
+            if (!await repository.DeleteSchool(id))
+                return NotFound();
+
+            return Ok();
+        }
+        #endregion
     }
 }

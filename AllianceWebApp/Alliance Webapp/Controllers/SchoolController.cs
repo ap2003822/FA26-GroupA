@@ -120,5 +120,18 @@ namespace Alliance_Webapp.Controllers
             return RedirectToAction("EditSchool", new { id });
         }
         #endregion
+
+        #region
+        [HttpPost]
+        public async Task<IActionResult> DeleteSchool(int id)
+        {
+            var client = _httpClientFactory.CreateClient("Api");
+            var resp = await client.PostAsync($"School/DeleteSchool?id={id}", null);
+
+            TempData[resp.IsSuccessStatusCode ? "Message" : "Error"] =
+                resp.IsSuccessStatusCode ? "School deleted." : "Could not delete the school.";
+            return RedirectToAction("Index");
+        }
+        #endregion
     }
 }

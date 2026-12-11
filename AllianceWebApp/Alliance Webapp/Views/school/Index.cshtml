@@ -46,6 +46,14 @@
                                 <td class="text-end">
                                     <a class="stretched-link text-decoration-none" asp-action="EditSchool" asp-route-id="@school.School_ID">Edit</a>
                                 </td>
+                            <td class="text-end">
+                                <a class="stretched-link text-decoration-none me-3" asp-action="EditSchool" asp-route-id="@school.School_ID">Edit</a>
+                                <form asp-action="DeleteSchool" asp-route-id="@school.School_ID" method="post"
+                                      class="d-inline position-relative" style="z-index:2"
+                                      onsubmit="return confirm('Delete @school.School_Name?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
                         </tr>
                     }
                 }

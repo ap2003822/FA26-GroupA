@@ -16,6 +16,6 @@ namespace AllianceInventoryApi.API.Models
         public int? Item_Serial_Number { get; set; }
         public string? Item_Notes { get; set; }
         public int? Item_Low_ALert_Number { get; set; }
-        public bool isActive { get; set; }
+        public bool isActive { get; set; } = true;
     }
 }

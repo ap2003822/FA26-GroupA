@@ -29,7 +29,7 @@ namespace AllianceInventoryApi.Repository
             List<SchoolModel> schoolList = new List<SchoolModel>();
            try 
             {
-                var schools = _context.School.ToList();
+                var schools = _context.School.Where(s => s.isActive).OrderBy(s => s.School_Name).ToList(); ;
 
                 foreach (SchoolModel s in schools)
                 {
@@ -116,6 +116,18 @@ namespace AllianceInventoryApi.Repository
             if (taken) return false;
 
             school.School_Name = name;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        #endregion
+
+        #region Delete School
+        public async Task<bool> DeleteSchool(int id)
+        {
+            var school = await _context.School.FindAsync(id);
+            if (school == null) return false;
+
+            school.isActive = false;
             await _context.SaveChangesAsync();
             return true;
         }
