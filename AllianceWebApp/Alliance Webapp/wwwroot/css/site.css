@@ -29,3 +29,53 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* ---- Item detail page ---- */
+.item-detail-image img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* grey boxes for description and notes */
+.item-detail-box {
+    background: #d9d9d9;
+    padding: .5rem .75rem;
+    min-height: 90px;
+    border-radius: .25rem;
+}
+
+/* right-hand detail lines (serial number, amount, ...) */
+.item-detail-row {
+    margin-bottom: 1.5rem;
+}
+
+.item-detail-label {
+    font-weight: 600;
+}
+
+/* the button stack in the bottom right */
+.item-detail-actions {
+    min-width: 150px;
+}
+
+.item-detail-actions .btn {
+    border-radius: .75rem;
+    font-weight: 600;
+}
+/* ---- Top navigation bar (add to wwwroot/css/site.css) ---- */
+.app-navbar {
+    background-color: #0b3a53;
+}
+.app-navbar .navbar-brand img {
+    height: 44px; /* logo size: raise or lower to taste */
+    width: auto;
+}
+
+.app-navbar .nav-link,
+.app-navbar .btn-link.nav-link {
+    color: #fff;
+}
+
+.app-navbar .nav-link:hover {
+    color: #cfe3f1;
+}
