@@ -12,9 +12,14 @@
 }
 else
 {
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Items</h2>
+        <input type="search" id="itemSearch" class="form-control w-auto" placeholder="Search items..." />
+    </div>
+
     <div class="card shadow-sm">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 item-table">
+            <table id="itemTable" class="table table-hover align-middle mb-0 item-table">
                 <thead>
                     <tr>
                         <th>Serial #</th>
@@ -57,5 +62,13 @@ else
                 </tbody>
             </table>
         </div>
+        <div class="card-footer">
+            <ul id="itemPager" class="pagination pagination-sm justify-content-center mb-0"></ul>
+        </div>
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/table-paging.js"></script>
+    <script>tablePaging('itemTable', 'itemSearch', 'itemPager', 15);</script>
 }

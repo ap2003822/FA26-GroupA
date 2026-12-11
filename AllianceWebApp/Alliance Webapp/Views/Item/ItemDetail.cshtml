@@ -80,6 +80,11 @@
                 {
                     <a asp-controller="Item" asp-action="EditItem" asp-route-id="@Model.Item.Item_ID"
                        class="btn btn-outline-primary">Edit</a>
+
+                    <form asp-controller="Item" asp-action="DeleteItem" asp-route-id="@Model.Item.Item_ID" method="post"
+                          onsubmit="return confirm('Delete this item?');">
+                        <button type="submit" class="btn btn-outline-danger w-100">Delete</button>
+                    </form>
                 }
             </div>
         </div>

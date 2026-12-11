@@ -30,8 +30,8 @@ namespace AllianceInventoryApi.API.Repository
 
             try
             {
-                //query the database to get all of the trips
-                var items = _context.Item.ToList();
+                //query the database to get all of the active Items
+                var items = _context.Item.Where(i => i.isActive).ToList();
 
                 foreach (Item item in items)
                 {
@@ -393,6 +393,17 @@ public List<Item> RestockCheck()
                 response.Message = "Update failed";
                 return response;
             }
+        }
+        #endregion
+
+        #region DeleteItem
+        public async Task<bool> DeleteItem(int id)
+        {
+            var item = await _context.Item.FindAsync(id);
+            if (item == null) return false;
+            item.isActive = false;
+            await _context.SaveChangesAsync();
+            return true;
         }
         #endregion
     }

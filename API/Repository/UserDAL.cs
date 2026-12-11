@@ -30,7 +30,7 @@ namespace AllianceInventoryApi.Repository
                 if (tokenData != null && !string.IsNullOrEmpty(tokenData.User_Password))
                 {
                     var dbUser = await _context.User
-                        .FirstOrDefaultAsync(x => x.User_Email == tokenData.User_Email);
+                        .FirstOrDefaultAsync(x => x.User_Email == tokenData.User_Email && x.isActive);
 
                     if (dbUser != null && PasswordHelper.Verify(dbUser, tokenData.User_Password))
                     {
@@ -175,8 +175,8 @@ namespace AllianceInventoryApi.Repository
 
             try
             {
-                //query the database to get all of the trips
-                var users = _context.User.ToList();
+                //query the database to get all of the active user
+                var users = _context.User.Where(u => u.isActive).ToList();
 
                 foreach (UserModel user in users)
                 {
@@ -253,6 +253,17 @@ namespace AllianceInventoryApi.Repository
                 response.Message = "Update failed";
                 return response;
             }
+        }
+        #endregion
+
+        #region DeleteUser
+          public async Task<bool> DeleteUser(int id)
+        {
+            var user = await _context.User.FindAsync(id);
+            if (user == null) return false;
+            user.isActive = false;
+            await _context.SaveChangesAsync();
+            return true;
         }
         #endregion
     }

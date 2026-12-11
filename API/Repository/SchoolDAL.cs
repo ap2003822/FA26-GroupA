@@ -85,5 +85,21 @@ namespace AllianceInventoryApi.Repository
             return RequestedItem ?? new SchoolModel();
         }
         #endregion
+
+        #region Add school
+        public async Task<bool> AddSchool(string name)
+        {
+            name = name.Trim();
+            if (string.IsNullOrEmpty(name)) return false;
+
+            // don't allow the same school twice
+            bool exists = await _context.School.AnyAsync(s => s.School_Name == name);
+            if (exists) return false;
+
+            _context.School.Add(new SchoolModel { School_Name = name });   // use your API school class name
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        #endregion
     }
 }
