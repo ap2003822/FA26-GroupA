@@ -81,4 +81,43 @@ body {
 
 .app-navbar .nav-link:hover {
     color: #c9c9c9;
-}
+}/*-- INDEX --*/
+.item-table tbody tr {
+    cursor: pointer;
+}
+
+.item-table {
+    --bs-table-bg: #eeeeee;
+    border-left-style: solid;
+    border-right-style: solid;
+}
+
+
+.item-table tr.low-stock td:first-child {
+    box-shadow: inset 4px 0 0 #d9534f;
+}
+
+.low-badge {
+    background-color: #d9534f;
+    color: #fff;
+    font-weight: 500;
+}
+/* ---- Forms ---- */
+.form-card {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.form-card-header {
+    background-color: #0b3a53; /* matches the navbar */
+    color: #fff;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    border-top: 1px solid #dee2e6;
+    padding-top: 1rem;
+    margin-top: 1.5rem;
+}

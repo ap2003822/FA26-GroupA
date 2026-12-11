@@ -1,68 +1,80 @@
 ﻿@using System.Security.Claims
 @using Alliance_Webapp.Models
 @model GetUserresponseModelcs
-@{ ViewData["Title"] = "Edit User"; }
-
-<h2>Edit User</h2>
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">@TempData["Error"]</div>
+@{
+    ViewData["Title"] = "Edit User";
 }
+
 @if (Model?.User == null)
 {
     <div class="alert alert-danger">User not found.</div>
     return;
 }
+
 @{
     bool isSelf = Model.User.User_ID.ToString() == User.FindFirstValue(ClaimTypes.NameIdentifier);
+    bool isAdmin = User.IsInRole("Admin");
 }
 
-<form asp-action="EditUser" method="post" style="max-width:500px">
-    
-	@if (isSelf)
-	{// If its your account you can edit email and password
-        <div class="mb-3">
-            <label asp-for="User.User_Email" class="form-label">Email</label>
-            <input asp-for="User.User_Email" type="email" class="form-control" required/>
-            <span asp-validation-for="User.User_Email" class="text-danger"></span>
+@if (!isSelf && !isAdmin)
+{
+    <div class="alert alert-danger">You do not have permission to edit this user.</div>
+    return;
+}
 
-        </div>
-        <div class="mb-3">
-            <label asp-for="User.User_Password" class="form-label">New password</label>
-            <input asp-for="User.User_Password" type="password" value="" class="form-control"/>
-        </div>
-        <input type="hidden" asp-for="User.User_ID" />
-	}
-	else if (User.IsInRole("Admin"))
-	{
-		// If its not your account and you are an admin you can edit the role of the user
-    <div class="mb-3">
-        <label asp-for="User.User_Email" class="form-label">Email</label>
-            <input asp-for="User.User_Email" type="email" class="form-control" required readonly />
+<div class="form-card card shadow-sm">
+    <div class="card-header form-card-header">
+        <h4 class="mb-0">Edit User</h4>
     </div>
-    <div class="mb-3">
-			<label asp-for="User.User_Role" class="form-label">Role</label>
-			<select asp-for="User.User_Role" class="form-select">
-				<option value="User">User</option>
-				<option value="Admin">Admin</option>
-			</select>
-		</div>
-        <input type="hidden" asp-for="User.User_ID" />
-			// Admin canreset the password if the user forgot it, but they cannot see the current password
-        <div class="mb-3">
-            <label asp-for="User.User_Password" class="form-label">New password</label>
-            <input asp-for="User.User_Password" type="password" value="" class="form-control" />
-        </div>
 
-	}
-	else
-	{// If its not your account and you are not an admin you cannot edit the user
-		<div class="alert alert-danger">You do not have permission to edit this user.</div>
-		return;
-	}
+    <div class="card-body">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
 
+        <form asp-action="EditUser" method="post">
+            <input type="hidden" asp-for="User.User_ID" />
 
-    <button type="submit" class="btn btn-primary">Save</button>
-    <a asp-controller="Item" asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
+            @if (isSelf)
+            {
+                @* Your own account: change email and password *@
+                <div class="mb-3">
+                    <label asp-for="User.User_Email" class="form-label">Email</label>
+                    <input asp-for="User.User_Email" type="email" class="form-control" required />
+                    <span asp-validation-for="User.User_Email" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="User.User_Password" class="form-label">New password</label>
+                    <input asp-for="User.User_Password" type="password" value="" autocomplete="new-password" class="form-control" />
+                    <div class="form-text">Leave blank to keep your current password.</div>
+                </div>
+            }
+            else
+            {
+                @* Admin editing someone else: role and password reset *@
+                <div class="mb-3">
+                    <label asp-for="User.User_Email" class="form-label">Email</label>
+                    <input asp-for="User.User_Email" type="email" class="form-control" readonly />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="User.User_Role" class="form-label">Role</label>
+                    <select asp-for="User.User_Role" class="form-select">
+                        <option value="User">User</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="User.User_Password" class="form-label">Reset password</label>
+                    <input asp-for="User.User_Password" type="password" value="" autocomplete="new-password" class="form-control" />
+                    <div class="form-text">Leave blank to keep their current password.</div>
+                </div>
+            }
+
+            <div class="form-actions">
+                <a asp-controller="Item" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
