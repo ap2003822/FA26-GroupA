@@ -48,6 +48,10 @@ namespace Alliance_Webapp.Controllers
                 ServiceHelper objService = new ServiceHelper();
                 string response = await objService.GetRequest(strSerializedData, ConstantValues.GetItemById + "?Id=" + id, false, string.Empty).ConfigureAwait(true);
                 ResponseModel = JsonConvert.DeserializeObject<GetItemResponseModel>(response);
+                // Get all schools for the dropdown
+                string schoolsJson = await objService.GetRequest(string.Empty, ConstantValues.GetAllSchools, false, string.Empty).ConfigureAwait(true);
+                var schools = JsonConvert.DeserializeObject<GetAllSchoolsResponseModel>(schoolsJson);
+                ViewBag.Schools = schools?.Schools ?? new List<SchoolModel>();
             }
             catch (Exception ex)
             {
@@ -62,15 +66,15 @@ namespace Alliance_Webapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public Task<IActionResult> AddStock(int itemId, int amount) =>
-            ChangeStock("Item/AddSupplyStock", "amountToAdd", itemId, amount, "Added");
+        public Task<IActionResult> AddStock(int itemId, int amount, int schoolId) =>
+            ChangeStock("Item/AddSupplyStock", "amountToAdd", itemId, amount, schoolId, "Added");
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public Task<IActionResult> SubtractStock(int itemId, int amount) =>
-            ChangeStock("Item/SubtractSupplyStock", "amountToSubtract", itemId, amount, "Removed");
+        public Task<IActionResult> SubtractStock(int itemId, int amount, int schoolId) =>
+            ChangeStock("Item/SubtractSupplyStock", "amountToSubtract", itemId, amount, schoolId, "Removed");
 
-        private async Task<IActionResult> ChangeStock(string route, string amountName, int itemId, int amount, string verb)
+        private async Task<IActionResult> ChangeStock(string route, string amountName, int itemId, int amount, int schoolId, string verb)
         {
             if (amount <= 0)
             {
@@ -83,7 +87,7 @@ namespace Alliance_Webapp.Controllers
             {
                 // the numbers go in the URL, with no request body
                 var response = await client.PostAsync(
-                    $"{route}?itemId={itemId}&{amountName}={amount}", null);
+                    $"{route}?itemId={itemId}&{amountName}={amount}&schoolId={schoolId}", null);
 
                 if (!response.IsSuccessStatusCode)
                 {

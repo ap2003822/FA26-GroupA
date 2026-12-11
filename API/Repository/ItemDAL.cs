@@ -192,7 +192,7 @@ public List<Item> RestockCheck()
         #endregion
 
         #region AddSuplyStock
-        public async Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd, string userEmail)
+        public async Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd, string userEmail, int schoolId  )
         {
             var item = await _context.Item.FindAsync(itemId);
             if (item == null)
@@ -208,7 +208,7 @@ public List<Item> RestockCheck()
             int oldAmount = item.Item_Unit_Amount ?? 0;
             item.Item_Unit_Amount = oldAmount + amountToAdd;
 
-            if (!await AddStockRecord(item, userEmail, oldAmount, item.Item_Unit_Amount.Value))
+            if (!await AddStockRecord(item, userEmail, oldAmount, item.Item_Unit_Amount.Value, schoolId))
             {
                 return new ChangeStockResponseModel
                 {
@@ -231,7 +231,7 @@ public List<Item> RestockCheck()
         #endregion
 
         #region SubtractSupplyStock 
-        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail)
+        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail, int schoolId)
         {
             var item = await _context.Item.FindAsync(itemId);
             if (item == null)
@@ -257,7 +257,7 @@ public List<Item> RestockCheck()
 
             item.Item_Unit_Amount = oldAmount - amountToSubtract;
 
-            if (!await AddStockRecord(item, userEmail, oldAmount, item.Item_Unit_Amount.Value))
+            if (!await AddStockRecord(item, userEmail, oldAmount, item.Item_Unit_Amount.Value, schoolId))
             {
                 return new ChangeStockResponseModel
                 {
@@ -280,11 +280,14 @@ public List<Item> RestockCheck()
         #endregion
 
         #region AddStockRecord
-        public async Task<bool> AddStockRecord(Item item, string userEmail, int oldAmount, int newAmount)
+        public async Task<bool> AddStockRecord(Item item, string userEmail, int oldAmount, int newAmount, int schoolId)
         {
             // finding user id by email
             var user = await _context.User.FirstOrDefaultAsync(u => u.User_Email == userEmail);
             if (user == null) return false;
+
+            var school = await _context.School.FindAsync(schoolId); 
+            string schoolName = school?.School_Name ?? $"School #{schoolId}";
 
             // finding change in stock amount
             int change = newAmount - oldAmount;
@@ -294,7 +297,7 @@ public List<Item> RestockCheck()
             {
                 Item_Id = item.Item_ID,
                 User_Id = user.User_id,
-                Transaction_Type = change > 0 ? "STOCK_ADD" : "STOCK_SUBTRACT",
+                Transaction_Type = schoolName,
                 Transaction_Date = DateTime.UtcNow,
                 Change_Desc = change > 0 ? $"Added {change} to stock" : $"Removed {-change} from stock",
                 Old_Value = oldAmount.ToString(),

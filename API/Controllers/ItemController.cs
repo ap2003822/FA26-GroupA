@@ -209,7 +209,7 @@ namespace AllianceInventoryApi.API.Controllers
 
         #region Add Supply Stock
         [HttpPost("AddSupplyStock", Name = "AddSupplyStock")]
-        public async Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd)
+        public async Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd, int schoolId)
         {
             ChangeStockResponseModel response = new ChangeStockResponseModel();
             try
@@ -217,7 +217,8 @@ namespace AllianceInventoryApi.API.Controllers
                 if (itemId > 0 && amountToAdd > 0)
                 {
                     string userEmail = User.FindFirst("email")!.Value;
-                    response = await repository.AddSupplyStock(itemId, amountToAdd, userEmail).ConfigureAwait(true);
+                    
+                    response = await repository.AddSupplyStock(itemId, amountToAdd, userEmail, schoolId).ConfigureAwait(true);
                 }
                 else
                 {
@@ -239,7 +240,7 @@ namespace AllianceInventoryApi.API.Controllers
 
         #region Subtract Supply Stock
         [HttpPost("SubtractSupplyStock", Name = "SubtractSupplyStock")]
-        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract)
+        public async Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, int schoolId)
         {
             ChangeStockResponseModel response = new ChangeStockResponseModel();
             try
@@ -247,7 +248,8 @@ namespace AllianceInventoryApi.API.Controllers
                 if (itemId > 0 && amountToSubtract > 0)
                 {
                     string userEmail = User.FindFirst("email")!.Value;
-                    response = await repository.SubtractSupplyStock(itemId, amountToSubtract, userEmail).ConfigureAwait(true);
+
+                    response = await repository.SubtractSupplyStock(itemId, amountToSubtract, userEmail, schoolId).ConfigureAwait(true);
                 }
                 else
                 {

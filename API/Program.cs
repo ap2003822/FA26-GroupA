@@ -69,6 +69,7 @@ namespace AllianceInventoryApi
             });
             builder.Services.AddScoped<ITransaction, TransactionDAL>();
             builder.Services.AddScoped<IItem, ItemDAL>();
+            builder.Services.AddScoped<ISchool, SchoolDAL>();
             var app = builder.Build();
 
 
