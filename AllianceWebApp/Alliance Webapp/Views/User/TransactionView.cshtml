@@ -12,6 +12,8 @@
                 <th>Description</th>
                 <th>Old Value</th>
                 <th>New Value</th>
+                <th>School</th>
+                <th>Date</th>
             </tr>
         </thead>
         <tbody>
@@ -30,7 +32,12 @@
                                 <td>@item.Item_Name</td>
                                 <td>@item.Change_Desc</td>
                                 <td>@item.Old_Value</td>
-                                <td>@item.New_Value</td>
+                                <td>@item.New_Value</td> 
+                                @if (item.transaction_Type != null)
+                                {                                   
+                                <td>@item.transaction_Type</td>
+                                }
+                                <td>@item.Transaction_Date</td>
                             </tr>
                         }
                     }
