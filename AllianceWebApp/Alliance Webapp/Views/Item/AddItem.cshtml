@@ -35,7 +35,7 @@
                 </div>
                 <div class="col-md-6 mb-3">
                     <label asp-for="Item_Unit_Amount" class="form-label">Amount</label>
-                    <input asp-for="Item_Unit_Amount" type="number" min="0" class="form-control" required />
+                    <input asp-for="Item_Unit_Amount" type="number" min="0" class="form-control" />
                     <span asp-validation-for="Item_Unit_Amount" class="text-danger"></span>
                 </div>
             </div>
@@ -48,7 +48,7 @@
 
             <div class="mb-3">
                 <label asp-for="Item_Desc" class="form-label">Description</label>
-                <textarea asp-for="Item_Desc" class="form-control" rows="3" required></textarea>
+                <textarea asp-for="Item_Desc" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="Item_Desc" class="text-danger"></span>
             </div>
 
@@ -60,14 +60,14 @@
                 </div>
                 <div class="col-md-6 mb-3">
                     <label asp-for="Item_Service_Date" class="form-label">Service Date</label>
-                    <input asp-for="Item_Service_Date" type="date" class="form-control" required />
+                    <input asp-for="Item_Service_Date" type="date" class="form-control"/>
                     <span asp-validation-for="Item_Service_Date" class="text-danger"></span>
                 </div>
             </div>
 
             <div class="mb-3">
                 <label asp-for="Item_Notes" class="form-label">Notes</label>
-                <textarea asp-for="Item_Notes" class="form-control" rows="2" required></textarea>
+                <textarea asp-for="Item_Notes" class="form-control" rows="2"></textarea>
                 <span asp-validation-for="Item_Notes" class="text-danger"></span>
             </div>
 

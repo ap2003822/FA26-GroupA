@@ -21,8 +21,6 @@
     <h1 class="text-uppercase fw-bold mb-3">@Model.Item.Item_Name</h1>
 
     <div class="row g-4">
-
-        @* LEFT COLUMN: image, description, notes *@
         <div class="col-lg-7">
             <div class="item-detail-image mb-3">
                 @if (Model.Item.Item_Image != null)
@@ -45,7 +43,6 @@
             </div>
         </div>
 
-        @* RIGHT COLUMN: details on top, buttons pinned to the bottom right *@
         <div class="col-lg-5 d-flex flex-column">
 
             <div class="item-detail-row">
@@ -65,12 +62,12 @@
             </div>
 
             <div class="item-detail-actions d-flex flex-column gap-2 mt-auto align-self-end">
-                <button type="button" class="btn btn-primary"
+                <button type="button" class="btn btn-success"
                         data-bs-toggle="modal" data-bs-target="#stockModal"
                         data-title="Add stock" data-url="@Url.Action("AddStock", "Item")">
                     Check In
                 </button>
-                <button type="button" class="btn btn-secondary"
+                <button type="button" class="btn btn-danger"
                         data-bs-toggle="modal" data-bs-target="#stockModal"
                         data-title="Subtract stock" data-url="@Url.Action("SubtractStock", "Item")">
                     Check Out
@@ -78,7 +75,7 @@
                 <a asp-controller="Item" asp-action="Barcode"
                    asp-route-id="@Model.Item.Item_ID"
                    asp-route-serialnumber="@Model.Item.Item_Serial_Number"
-                   class="btn btn-outline-primary">Download barcode</a>
+                   class="btn btn-secondary">Download barcode</a>
                 @if (User.IsInRole("Admin"))
                 {
                     <a asp-controller="Item" asp-action="EditItem" asp-route-id="@Model.Item.Item_ID"

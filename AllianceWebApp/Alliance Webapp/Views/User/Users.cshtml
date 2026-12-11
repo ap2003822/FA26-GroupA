@@ -1,54 +1,55 @@
-﻿@using Alliance_Webapp.Models;
-@model GetAllUserResponseModel;
+﻿@using Alliance_Webapp.Models
+@model GetAllUserResponseModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Users";
+    var users = Model?.UserList;
 }
 
-<div class="text-center">
-    <h2>Items</h2>
-    <table class="table table-sm table-striped table-bordered m-2 table-hover">
-        <thead>
-            <tr>
-                <th>Email</th>
-                <th>Role</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null)
-            {
-                @if (Model.UserList != null)
-                {
-                    @if (Model.UserList.Count != 0)
-                    { 
-                        @foreach (var user in Model.UserList)
-                        {
-                            <tr class="position-relative">
-                                <td>@user.User_Email</td>
-                                <td>@user.User_Role</td>
-                                <td><a class="stretched-link" asp-controller="User" asp-action="EditUser" asp-route-id="@user.User_ID"></a></td>
-                            </tr>
-                        }
+@if (Model == null || users == null)
+{
+    <div class="alert alert-danger">Uh oh! Something went wrong!</div>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Users</h2>
+        <a asp-controller="User" asp-action="AddUser" class="btn btn-primary">Add User</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 item-table">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (users.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">No users yet</td>
+                        </tr>
                     }
                     else
                     {
-                        <tr>
-                            <td colspan="5">Empty</td>
-                        </tr>
+                        @foreach (var user in users)
+                        {
+                            <tr class="position-relative">
+                                <td class="fw-semibold">@user.User_Email</td>
+                                <td>
+                                    <span class="badge @(user.User_Role == "Admin" ? "bg-primary" : "bg-secondary")">@user.User_Role</span>
+                                </td>
+                                <td class="text-end">
+                                    <a class="stretched-link text-decoration-none" asp-controller="User" asp-action="EditUser" asp-route-id="@user.User_ID">Edit</a>
+                                </td>
+                            </tr>
+                        }
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="5">Uh oh! Something went wrong!</td>
-                    </tr>
-                }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="5">Uh oh! Something went wrong!</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
