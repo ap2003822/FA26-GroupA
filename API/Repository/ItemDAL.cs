@@ -2,6 +2,7 @@
 using AllianceInventoryApi.API.Data;
 using AllianceInventoryApi.API.IRepository;
 using AllianceInventoryApi.API.Models;
+using AllianceInventoryApi.IRepository;
 using AllianceInventoryApi.Models;
 using AllianceInventoryApi.Repository;
 using Microsoft.AspNetCore.Authorization;
@@ -29,8 +30,8 @@ namespace AllianceInventoryApi.API.Repository
 
             try
             {
-                //query the database to get all of the trips
-                var items = _context.Item.ToList();
+                //query the database to get all of the active Items
+                var items = _context.Item.Where(i => i.isActive).ToList();
 
                 foreach (Item item in items)
                 {
@@ -85,7 +86,7 @@ namespace AllianceInventoryApi.API.Repository
                                 Item_Unit_Amount = query.Item_Unit_Amount,
                                 Item_Low_ALert_Number = query.Item_Low_ALert_Number,
                                 Item_Purchase_Date = query.Item_Purchase_Date,
-                                Item_Service_Date = query.Item_Purchase_Date
+                                Item_Service_Date = query.Item_Service_Date
                             };
                         }
                         return new Item();
@@ -305,31 +306,63 @@ public List<Item> RestockCheck()
             });
             return true;
         }
+
+        public async Task<bool> AddEditRecord(int itemId, string userEmail, string field, string? oldVal, string? newVal)
+        {
+            var user = await _context.User.FirstOrDefaultAsync(u => u.User_Email == userEmail);
+            if (user == null) return false;
+
+            _context.Edits.Add(new TransactionModel
+            {
+                Item_Id = itemId,
+                User_Id = user.User_id,
+                Transaction_Type = "Item Edit",            // not a school, so a plain label
+                Transaction_Date = DateTime.UtcNow,
+                Change_Desc = $"Changed {field}",          // must NOT end in "to stock"/"from stock"
+                Old_Value = oldVal ?? "",
+                New_Value = newVal ?? ""
+            });
+            return true;
+        }
         #endregion
 
         #region Edit Item
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<GetItemResponseModel> UpdateItem(Item item)
+        public async Task<GetItemResponseModel> UpdateItem(Item item, string userEmail)
         {
-            // Set up instance of Response Object
             var response = new GetItemResponseModel();
 
             try
             {
-                // Get the one user
                 var result = await _context.Item.SingleOrDefaultAsync(i => i.Item_ID == item.Item_ID);
 
-
-                // Check if result is null
                 if (result == null)
                 {
-                    Console.WriteLine($"UpdateUserRecord--- User Not Found");
+                    Console.WriteLine("UpdateItem--- Item Not Found");
                     response.Status = false;
                     response.StatusCode = 500;
                     response.Message = "Update failed";
                     return response;
                 }
+
+                // Log one row for each field that changed. This must run BEFORE
+                // the new values are copied onto `result`, or the old values are gone.
+                async Task Log(string field, object? oldVal, object? newVal)
+                {
+                    var o = oldVal?.ToString() ?? "";
+                    var n = newVal?.ToString() ?? "";
+                    if (o != n)
+                        await AddEditRecord(result.Item_ID, userEmail, field, o, n);
+                }
+
+                await Log("name", result.Item_Name, item.Item_Name);
+                await Log("description", result.Item_Desc, item.Item_Desc);
+                await Log("notes", result.Item_Notes, item.Item_Notes);
+                await Log("serial number", result.Item_Serial_Number, item.Item_Serial_Number);
+                await Log("low alert amount", result.Item_Low_ALert_Number, item.Item_Low_ALert_Number);
+                await Log("purchase date", result.Item_Purchase_Date, item.Item_Purchase_Date);
+                await Log("service date", result.Item_Service_Date, item.Item_Service_Date);
 
                 // load object w/ data want to change
                 result.Item_Name = item.Item_Name;
@@ -343,16 +376,13 @@ public List<Item> RestockCheck()
                 if (item.Item_Image != null && item.Item_Image.Length > 0)
                     result.Item_Image = item.Item_Image;
 
-
-                // save it in database
+                // saves the item changes AND the log rows in one go
                 await _context.SaveChangesAsync();
 
-                // Response is good
                 response.StatusCode = 200;
                 response.Message = "Update successful";
                 response.Status = true;
                 response.Item = result;
-
                 return response;
             }
             catch (Exception ex)
@@ -363,6 +393,17 @@ public List<Item> RestockCheck()
                 response.Message = "Update failed";
                 return response;
             }
+        }
+        #endregion
+
+        #region DeleteItem
+        public async Task<bool> DeleteItem(int id)
+        {
+            var item = await _context.Item.FindAsync(id);
+            if (item == null) return false;
+            item.isActive = false;
+            await _context.SaveChangesAsync();
+            return true;
         }
         #endregion
     }

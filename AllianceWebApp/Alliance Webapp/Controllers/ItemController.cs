@@ -240,6 +240,20 @@ namespace Alliance_Webapp.Controllers
             return File(data.ToArray(), "image/png", $"barcode-{text}.png");
         }
         #endregion
+
+        #region DeleteItem
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteItem(int id)
+        {
+            var client = _httpClientFactory.CreateClient("Api");   // same as your EditItem POST
+            var resp = await client.PostAsync($"Item/DeleteItem?id={id}", null);
+
+            TempData[resp.IsSuccessStatusCode ? "Message" : "Error"] =
+                resp.IsSuccessStatusCode ? "Item deleted." : "Could not delete the item.";
+            return RedirectToAction("Index");
+        }
+        #endregion 
     }
 
 }

@@ -15,7 +15,6 @@ namespace AllianceInventoryApi.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    [AllowAnonymous]
     public class UserController : ControllerBase
     {
         // private readonly IUser repository;
@@ -309,6 +308,19 @@ namespace AllianceInventoryApi.Controllers
             return response;
         }
 
+        #endregion
+
+        #region Delete User
+        [Authorize(Roles = "Admin")]
+        [HttpPost("DeleteUser", Name = "DeleteUser")]
+        public async Task<IActionResult> DeleteUser(int id)
+        {
+            if (User.FindFirst("sub")?.Value == id.ToString())
+                return BadRequest("You can't delete your own account.");
+
+            var ok = await repository.DeleteUser(id);
+            return ok ? Ok() : NotFound();
+        }
         #endregion
     }
 }

@@ -12,6 +12,7 @@ namespace AllianceInventoryApi.IRepository
         Task<AddUserResponseModel> AddUser(UserModel user);
         List<UserModel> GetAllUsers();
         Task<GetUserResponseModel> EditUser(UserModel user);
+        Task<bool> DeleteUser(int id);
 
     }
 }

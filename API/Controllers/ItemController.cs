@@ -217,7 +217,7 @@ namespace AllianceInventoryApi.API.Controllers
                 if (itemId > 0 && amountToAdd > 0)
                 {
                     string userEmail = User.FindFirst("email")!.Value;
-                    
+
                     response = await repository.AddSupplyStock(itemId, amountToAdd, userEmail, schoolId).ConfigureAwait(true);
                 }
                 else
@@ -278,7 +278,7 @@ namespace AllianceInventoryApi.API.Controllers
             var response = new GetItemResponseModel();
 
             // check for null user object
-            if ( item == null)
+            if (item == null)
             {
                 response.Status = false;
                 response.StatusCode = 500;
@@ -288,8 +288,8 @@ namespace AllianceInventoryApi.API.Controllers
 
             try
             {
-                // Call update user record method in userDAL with incoming object
-                var updateResult = await repository.UpdateItem(item).ConfigureAwait(true);
+                var userEmail = User.FindFirst("email")?.Value ?? "";
+                var updateResult = await repository.UpdateItem(item, userEmail).ConfigureAwait(true);
 
                 // Check status
                 if (updateResult == null || updateResult.StatusCode == 500)
@@ -320,6 +320,16 @@ namespace AllianceInventoryApi.API.Controllers
                 response.Message = "invalid request";
                 return response;
             }
+        }
+        #endregion
+
+        #region DeleteItem
+        [Authorize(Roles = "Admin")]
+        [HttpPost("DeleteItem", Name = "DeleteItem")]
+        public async Task<IActionResult> DeleteItem(int id)
+        {
+            var ok = await repository.DeleteItem(id);
+            return ok ? Ok() : NotFound();
         }
         #endregion
     }
