@@ -10,5 +10,7 @@ namespace Alliance_Webapp.Utility
         public const string GetAllUsers = "User/GetAllUsers";
         public const string GetUserByEmail = "User/GetUserByEmail";
         public const string GetUserByID = "User/GetUserByID";
+        public const string GetAllSchools = "GetAllSchools";
+        public const string GetSchoolByID = "GetSchoolByID";
     }
 }

@@ -1,0 +1,89 @@
+﻿using System.Data;
+using AllianceInventoryApi.API.Data;
+using AllianceInventoryApi.API.Models;
+using AllianceInventoryApi.IRepository;
+using AllianceInventoryApi.Models;
+using AllianceInventoryApi.Repository;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+
+namespace AllianceInventoryApi.Repository
+{
+    public class SchoolDAL : ISchool
+    {
+        private readonly InventoryDbContext _context;
+
+        private readonly IConfiguration _config;
+
+        public SchoolDAL(InventoryDbContext context, IConfiguration config)
+        {
+            _context = context;
+            _config = config;
+        }
+        #region Get All Schools
+        public async Task<List<SchoolModel>> GetAllSchools()
+        {
+            List<SchoolModel> schoolList = new List<SchoolModel>();
+           try 
+            {
+                var schools = _context.School.ToList();
+
+                foreach (SchoolModel s in schools)
+                {
+                    //get all of the object data to send back
+                    schoolList.Add(new SchoolModel()
+                    {
+                        School_Id = s.School_Id,
+                        School_Name = s.School_Name,
+                    });
+                }
+
+                return schoolList;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GetAllSchools --- " + ex.Message);
+                throw;
+            }
+        }
+        #endregion
+
+        #region Get School By Id
+        public async Task<SchoolModel> GetSchoolById(int id)
+        {
+            SchoolModel? RequestedItem = null;
+
+            try
+            {
+                if (id > 0)
+                {
+                    RequestedItem = await Task.Run(() =>
+                    {
+                        var query = _context.School.SingleOrDefault(x => x.School_Id == id);
+
+                        if (query != null)
+                        {
+                            return new SchoolModel
+                            {
+                                School_Id = query.School_Id,
+                                School_Name = query.School_Name,
+                            };
+                        }
+                        return new SchoolModel();
+                    });
+
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+
+            return RequestedItem ?? new SchoolModel();
+        }
+        #endregion
+    }
+}

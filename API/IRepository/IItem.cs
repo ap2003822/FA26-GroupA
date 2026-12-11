@@ -14,8 +14,8 @@ namespace AllianceInventoryApi.API.IRepository
         List<Item> RestockCheck();
         Task<Item> GetItemById(int Id);
         Task<GetItemResponseModel>AddItem(Item item);
-        Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd, string userEmail);
-        Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail);
+        Task<ChangeStockResponseModel> AddSupplyStock(int itemId, int amountToAdd, string userEmail, int schoolId);
+        Task<ChangeStockResponseModel> SubtractSupplyStock(int itemId, int amountToSubtract, string userEmail, int schoolId);
         Task<GetItemResponseModel> UpdateItem(Item item);
 
     }
