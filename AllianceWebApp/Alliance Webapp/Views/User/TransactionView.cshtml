@@ -1,72 +1,103 @@
-﻿@model Alliance_Webapp.Models.GetAllTransactionResponseModel;
+﻿@model Alliance_Webapp.Models.GetAllTransactionResponseModel
 @{
-	ViewData["Title"] = "Transaction";
+    ViewData["Title"] = "Transaction";
+
+    var allTransactions = Model?.Transactions;
+
+    // Stock changes (inventory moving to/from a school) always end with "to stock" or "from stock".
+    // Everything else is an edit to the item itself.
+    var stockChanges = allTransactions?
+        .Where(t => t.Change_Desc != null &&
+                    (t.Change_Desc.EndsWith("to stock") || t.Change_Desc.EndsWith("from stock")))
+        .ToList();
+
+    var itemEdits = allTransactions?
+        .Where(t => t.Change_Desc == null ||
+                    !(t.Change_Desc.EndsWith("to stock") || t.Change_Desc.EndsWith("from stock")))
+        .ToList();
 }
+
 <div class="text-center">
-        @{
-			if (Model != null && Model.Transactions != null)
-			{// Table for inventory changes. Can tell what school is getting what supplies
-                // Checks the end to make sure its a stock change for this table
-			   var transactionList = Model?.Transactions?.Where(t => t.Change_Desc.EndsWith("to stock") || t.Change_Desc.EndsWith("from stock")).ToList();
-                <h2>Items</h2>
-                <table class="table table-sm table-striped table-bordered m-2 table-hover">
-                    <thead>
-                        <tr>
-                            <th>User</th>
-                            <th>Name</th>
-                            <th>Description</th>
-                            <th>Old Value</th>
-                            <th>New Value</th>
-                            <th>School</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (transactionList != null)
-                        {
-                            @if (Model.Transactions != null)
-                            {
-                                @if (Model.Transactions.Count != 0)
-                                {
-                                @foreach (var item in transactionList)
-                                {
-                                    <tr class="position-relative">
-                                        <td>@item.User_Email</td>
-                                        <td>@item.Item_Name</td>
-                                        <td>@item.Change_Desc</td>
-                                        <td>@item.Old_Value</td>
-                                        <td>@item.New_Value</td> 
-                                        @if (item.transaction_Type != null)
-                                        {
-                                            <td>@item.transaction_Type</td>
-                                        }
-                                        <td>@item.Transaction_Date</td>
-                                    </tr>
-                                }
-                            }
-                            }
-                            else
-                            {
-                                <tr>
-                                    <td colspan="5">Empty</td>
-                                </tr>
-                            }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="5">No Data</td>
-                            </tr>
-                        }
-                    }
-                    else
+    @if (Model == null || allTransactions == null)
+    {
+        <div class="alert alert-danger">Uh oh! Something went wrong!</div>
+    }
+    else
+    {
+        @* Table for inventory changes. Can tell what school is getting what supplies *@
+        <h2>Items</h2>
+        <table class="table table-sm table-striped table-bordered m-2 table-hover">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Old Value</th>
+                    <th>New Value</th>
+                    <th>School</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (stockChanges == null || stockChanges.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7">Empty</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in stockChanges)
                     {
-                        <tr>
-                            <td colspan="5">Uh oh! Something went wrong!</td>
+                        <tr class="position-relative">
+                            <td>@item.User_Email</td>
+                            <td>@item.Item_Name</td>
+                            <td>@item.Change_Desc</td>
+                            <td>@item.Old_Value</td>
+                            <td>@item.New_Value</td>
+                            <td>@item.transaction_Type</td>
+                            <td>@item.Transaction_Date</td>
                         </tr>
                     }
-                    </tbody>
-                </table>
-            }
-            }
+                }
+            </tbody>
+        </table>
+
+        @* SECOND TABLE BELOW: edits made to the item itself *@
+        <h2>Item Edits</h2>
+        <table class="table table-sm table-striped table-bordered m-2 table-hover">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Old Value</th>
+                    <th>New Value</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (itemEdits == null || itemEdits.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6">Empty</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in itemEdits)
+                    {
+                        <tr class="position-relative">
+                            <td>@item.User_Email</td>
+                            <td>@item.Item_Name</td>
+                            <td>@item.Change_Desc</td>
+                            <td>@item.Old_Value</td>
+                            <td>@item.New_Value</td>
+                            <td>@item.Transaction_Date</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    }
 </div>
