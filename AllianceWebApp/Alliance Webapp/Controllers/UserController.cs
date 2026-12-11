@@ -252,6 +252,20 @@ public class UserController : Controller
         return RedirectToAction("EditUser", "User", new { id = model.User_ID });
 
     }
-    #endregion 
+    #endregion
+
+    #region DeleteItem
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> DeleteUser(int id)
+    {
+        var client = _factory.CreateClient("Api");   // same as your EditItem POST
+        var resp = await client.PostAsync($"User/DeleteUser?id={id}", null);
+
+        TempData[resp.IsSuccessStatusCode ? "Message" : "Error"] =
+            resp.IsSuccessStatusCode ? "User deleted." : "Could not delete the user.";
+        return RedirectToAction("Users");
+    }
+    #endregion
 
 }

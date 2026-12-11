@@ -29,7 +29,7 @@ namespace AllianceInventoryApi.Repository
             List<SchoolModel> schoolList = new List<SchoolModel>();
            try 
             {
-                var schools = _context.School.ToList();
+                var schools = _context.School.Where(s => s.isActive).OrderBy(s => s.School_Name).ToList(); ;
 
                 foreach (SchoolModel s in schools)
                 {
@@ -83,6 +83,53 @@ namespace AllianceInventoryApi.Repository
             }
 
             return RequestedItem ?? new SchoolModel();
+        }
+        #endregion
+
+        #region Add school
+        public async Task<bool> AddSchool(string name)
+        {
+            name = name.Trim();
+            if (string.IsNullOrEmpty(name)) return false;
+
+            // don't allow the same school twice
+            bool exists = await _context.School.AnyAsync(s => s.School_Name == name);
+            if (exists) return false;
+
+            _context.School.Add(new SchoolModel { School_Name = name });
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        #endregion
+
+        #region Edit School
+        public async Task<bool> UpdateSchool(int id, string name)
+        {
+            name = name?.Trim() ?? "";
+            if (name == "") return false;
+
+            var school = await _context.School.FindAsync(id);
+            if (school == null) return false;
+
+            // another school already using this name?
+            bool taken = await _context.School.AnyAsync(s => s.School_Name == name && s.School_Id != id);
+            if (taken) return false;
+
+            school.School_Name = name;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        #endregion
+
+        #region Delete School
+        public async Task<bool> DeleteSchool(int id)
+        {
+            var school = await _context.School.FindAsync(id);
+            if (school == null) return false;
+
+            school.isActive = false;
+            await _context.SaveChangesAsync();
+            return true;
         }
         #endregion
     }

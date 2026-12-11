@@ -7,5 +7,6 @@ namespace AllianceInventoryApi.Models
         [Key]
         public int School_Id { get; set; }
         public string? School_Name { get; set; }
+        public bool isActive { get; set; } = true;
     }
 }
