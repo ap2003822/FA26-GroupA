@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 
@@ -21,16 +22,29 @@ namespace AllianceMobileApp.ViewModel
             set
             {
                 item = value;
+                try
+                {
+                    string imageReturn = Convert.ToBase64String(item.Item_Image);
+                    Img = $"data:image/webp;base64,{imageReturn}";
+                }
+                catch { Img = string.Empty; }
                 OnPropertyChanged();
             }
         }
-        
+        string Img;
+        //var base64String = Convert.ToBase64String(Model.Item.Item_Image);
+        //        <img src = "data:image/webp;base64,@base64String"
+        //             alt="@Model.Item.Item_Name" style="max-height:200px;" />
 
         public ItemDetailsViewModel(IInventoryService inventoryService)
         {
             _inventoryAPI = inventoryService;
         }
-
+        [RelayCommand]
+        private async Task GoToItemsListAsync(CancellationToken cancellationToken = default)
+        {
+            await Shell.Current.GoToAsync($"///MainPage");
+        }
         [RelayCommand]
         private async Task CheckInAsync(CancellationToken ct = default)
         {

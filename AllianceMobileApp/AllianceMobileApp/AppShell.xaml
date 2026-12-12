@@ -9,12 +9,12 @@
     Title="AllianceMobileApp">
 
     <ShellContent
-        Title="Home"
+        Title="Login"
         ContentTemplate="{DataTemplate Views:Login}"
         Route="Login" />
     
     <ShellContent
-        Title="Main"
+        Title="Items"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
     

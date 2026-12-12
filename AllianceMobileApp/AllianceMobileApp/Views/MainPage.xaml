@@ -25,7 +25,7 @@
                     <Button Grid.Column="0"  Text="SignOut" Command="{Binding GoToLoginCommand}"/>
                     <Button Grid.Column="2" Text="Barcodes" Command="{Binding GoToBarcodeCommand}"/>
                 </Grid>
-                <Grid Grid.Row="1" BackgroundColor="#007AFF" Padding="12,8">
+                <Grid Grid.Row="1" BackgroundColor="#0A3A54" Padding="12,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="2*"/>
