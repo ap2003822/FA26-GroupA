@@ -68,6 +68,11 @@ public partial class BarcodeScanIn : ContentPage
         base.OnDisappearing();
     }
 
+    private async void BackToList(object sender, EventArgs args)
+    {
+        await MainThread.InvokeOnMainThreadAsync(() => Shell.Current.GoToAsync($"///MainPage"));
+    }
+
     private async void BarcodeDetected(object sender, BarcodeDetectionEventArgs e)
     {
         int serial;

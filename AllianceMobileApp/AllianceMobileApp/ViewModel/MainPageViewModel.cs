@@ -54,6 +54,11 @@ namespace AllianceMobileApp.ViewModel
             }
         }
         [RelayCommand]
+        private async Task GoToLoginAsync(CancellationToken cancellationToken = default)
+        {
+            await Shell.Current.GoToAsync($"///Login");
+        }
+        [RelayCommand]
         private async Task GoToBarcodeAsync(CancellationToken cancellationToken = default)
         {
             await Shell.Current.GoToAsync($"///BarcodeScanIn");

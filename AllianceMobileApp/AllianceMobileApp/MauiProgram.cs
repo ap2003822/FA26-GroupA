@@ -42,7 +42,6 @@ namespace AllianceMobileApp
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<MainPageViewModel>();
             builder.Services.AddTransient<BarcodeScanIn>();
-            builder.Services.AddTransient<BarcodeScanInViewModel>();
             builder.Services.AddTransient<ItemDetails>();
             builder.Services.AddTransient<ItemDetailsViewModel>();
             return builder.Build();

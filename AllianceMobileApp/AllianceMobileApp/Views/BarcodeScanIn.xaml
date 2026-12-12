@@ -5,12 +5,23 @@
              x:Class="AllianceMobileApp.Views.BarcodeScanIn">
 
 
-    <Grid RowDefinitions="128,*,Auto">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="12*"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
         <zxing:CameraBarcodeReaderView
           Grid.Row="0"
-          Grid.RowSpan="3"
           x:Name="barcodeView"
           BarcodesDetected="BarcodeDetected"/>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="5*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" Text="Back" Clicked="BackToList"/>
+        </Grid>
     </Grid>
 
 
