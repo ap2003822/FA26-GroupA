@@ -1,6 +1,12 @@
 ﻿using AllianceMobileApp.Model;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
@@ -9,19 +15,22 @@ namespace AllianceMobileApp.Utility
 {
     public class InventoryService : IInventoryService
     {
+        private readonly IHttpClientFactory _factory;
         private readonly HttpClient _httpClient;
         private readonly JsonSerializerOptions _jsonSerializerOptions;
 
-        public InventoryService(HttpClient httpClient)
+        public InventoryService(IHttpClientFactory factory)
         {
-            _httpClient = httpClient;
+            _factory = factory;
             _jsonSerializerOptions = new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                 WriteIndented = true
             };
         }
-
+        private record ApiLoginResponse(bool Status, string? Message, string? AuthToken);
+        
+        #region Add Supply Stock
         public async Task<ChangeStockResponseModel> AddSupplyStock(int item_Id, int amountToAdd)
         {
             SupplyStockModel pram = new SupplyStockModel(item_Id, amountToAdd);
@@ -35,7 +44,9 @@ namespace AllianceMobileApp.Utility
             }
             return Stock;
         }
+#endregion
 
+        #region Remove Supply Stock
         public async Task<ChangeStockResponseModel> RemoveSupplyStock(int item_Id, int amountToRemove)
         {
             SupplyStockModel pram = new SupplyStockModel(item_Id, amountToRemove);
@@ -49,7 +60,9 @@ namespace AllianceMobileApp.Utility
             }
             return Stock;
         }
+#endregion
 
+        #region Get Item by Serial
         public async Task<GetItemResponseModel> GetItem(int Id)
         {
             //var JsonContent = new StringContent(JsonSerializer.Serialize(Id, _jsonSerializerOptions), Encoding.UTF8, "application/json");
@@ -67,7 +80,9 @@ namespace AllianceMobileApp.Utility
             }
             return Item;
         }
+        #endregion
 
+        #region Get Items
         public async Task<GetAllItemsResponseModel> GetItemsAsync()
         {
             using var response = await _httpClient.GetAsync("Item/GetAllItems");
@@ -80,18 +95,78 @@ namespace AllianceMobileApp.Utility
             }
             return Items;
         }
+        #endregion
 
-        public async Task<LoginResponseModel> Login(UserModel userModel)
+        #region Login
+        public async Task<LoginResponseModel?> Login(UserModel userModel)
         {
-            var jsonContent = new StringContent(JsonSerializer.Serialize(userModel, _jsonSerializerOptions), Encoding.UTF8, "application/json");
-            using var response = await _httpClient.PostAsync("User/LoginUser", jsonContent);
-            await using var responseStream = await response.Content.ReadAsStreamAsync();
-            var User = await JsonSerializer.DeserializeAsync<LoginResponseModel>(responseStream, _jsonSerializerOptions);
-            if (User == null)
+            var client = _factory.CreateClient("Api");
+            
+            HttpResponseMessage response;
+            try
             {
-                throw new Exception("Failed to deserialize");
+                response = await client.PostAsJsonAsync("User/LoginUser", userModel);
             }
-            return User;
+            catch (HttpRequestException)
+            {
+                await Shell.Current.DisplayAlertAsync("Whoops!", "Seems we can't reach the Server right now", "Close");
+                return null;
+            }
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                await Shell.Current.DisplayAlertAsync("Whoops!", "Invalid Email or Password", "Close");
+                return null;
+            }
+            response.EnsureSuccessStatusCode();
+
+            var login = await response.Content.ReadFromJsonAsync<LoginResponseModel>();
+            if (login == null || !login.Status || string.IsNullOrEmpty(login.AuthToken)) 
+            {
+                await Shell.Current.DisplayAlertAsync("Whoops!", "Invalid Email or Password", "Close");
+                return null;
+            }
+
+            //Read Token User Details
+            var jwt = new JwtSecurityTokenHandler().ReadJwtToken(login.AuthToken);
+            var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
+            var role = jwt.Claims.FirstOrDefault(c => c.Type == "role")?.Value;
+
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(role))
+            {
+                await Shell.Current.DisplayAlertAsync("Whoops!", "The Login Token was Missing User details.", "Close");
+                return null;
+            }
+
+            var claims = new List<Claim>
+            {
+                new(ClaimTypes.Name, email),
+                new(ClaimTypes.Role, role)
+            };
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            var properties = new AuthenticationProperties
+            {
+                ExpiresUtc = new DateTimeOffset(jwt.ValidTo)
+            };
+            properties.StoreTokens(new[]
+            {
+                new AuthenticationToken { Name = "access_token", Value = login.AuthToken}
+            });
+
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), properties);
+
+            return login;
+
+            //var jsonContent = new StringContent(JsonSerializer.Serialize(userModel, _jsonSerializerOptions), Encoding.UTF8, "application/json");
+            //using var response = await _httpClient.PostAsync("User/LoginUser", jsonContent);
+            //await using var responseStream = await response.Content.ReadAsStreamAsync();
+            //var User = await JsonSerializer.DeserializeAsync<LoginResponseModel>(responseStream, _jsonSerializerOptions);
+            //if (User == null)
+            //{
+            //    throw new Exception("Failed to deserialize");
+            //}
+            //return User;
         }
+        #endregion
     }
 }

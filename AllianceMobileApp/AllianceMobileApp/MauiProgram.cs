@@ -1,11 +1,12 @@
-﻿using AllianceMobileApp.ViewModel;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Http;
-using ZXing.Net.Maui.Controls;
-using CommunityToolkit.Mvvm;
-using AllianceMobileApp.Utility;
-using CommunityToolkit.Maui;
+﻿using AllianceMobileApp.Utility;
+using AllianceMobileApp.ViewModel;
 using AllianceMobileApp.Views;
+using CommunityToolkit.Maui;
+using CommunityToolkit.Mvvm;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.Http;
+using Microsoft.Extensions.Logging;
+using ZXing.Net.Maui.Controls;
 
 namespace AllianceMobileApp
 {
@@ -23,13 +24,18 @@ namespace AllianceMobileApp
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
-            builder.Services.AddTransient<AuthHandler>();
-            builder.Services.AddHttpClient<Utility.IInventoryService, Utility.InventoryService>(client =>
-            {
-                client.BaseAddress = new Uri("https://localhost:7170");
-            });
 
-            builder.Services.AddHttpClient<Utility.IInventoryService, Utility.InventoryService>(client =>
+            // Authentication -------------
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
+            {
+                options.LoginPath = "/User/Login";
+                options.Cookie.HttpOnly = true;
+                options.SlidingExpiration = false;   // cookie ends when the token ends
+            });
+            //Http Handling ---------------
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddTransient<AuthHandler>(); builder.Services.AddHttpClient<Utility.IInventoryService, Utility.InventoryService>(client =>
             {
                 client.BaseAddress = new Uri("https://localhost:7170");
             }).AddHttpMessageHandler<AuthHandler>();
