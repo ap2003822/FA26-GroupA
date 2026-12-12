@@ -157,15 +157,18 @@ namespace AllianceMobileApp.Utility
 
             return login;
 
-            //var jsonContent = new StringContent(JsonSerializer.Serialize(userModel, _jsonSerializerOptions), Encoding.UTF8, "application/json");
-            //using var response = await _httpClient.PostAsync("User/LoginUser", jsonContent);
-            //await using var responseStream = await response.Content.ReadAsStreamAsync();
-            //var User = await JsonSerializer.DeserializeAsync<LoginResponseModel>(responseStream, _jsonSerializerOptions);
-            //if (User == null)
             //{
-            //    throw new Exception("Failed to deserialize");
+            //    var jsonContent = new StringContent(JsonSerializer.Serialize(userModel, _jsonSerializerOptions), Encoding.UTF8, "application/json");
+            //    using var response = await _httpClient.PostAsync("User/LoginUser", jsonContent);
+            //    await using var responseStream = await response.Content.ReadAsStreamAsync();
+            //    var User = await JsonSerializer.DeserializeAsync<LoginResponseModel>(responseStream, _jsonSerializerOptions);
+            //    if (User == null)
+            //    {
+            //        throw new Exception("Failed to deserialize");
+            //    }
+            //    return User;
             //}
-            //return User;
+
         }
         #endregion
     }
