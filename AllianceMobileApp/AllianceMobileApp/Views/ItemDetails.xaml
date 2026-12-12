@@ -18,15 +18,24 @@
         <Label Text="{Binding Item.Item_Service_Date}"/>
         <Label Text="{Binding Item.Item_Low_ALert_Number}"/>
             <Button
-            x:Name="btnCheck"
+            x:Name="btnCheckIn"
             Text="CheckIn"
             BackgroundColor="#007AFF"
             TextColor="White"
             FontSize="18"
             CornerRadius="10"
-            HeightRequest="50"
-            Command="{Binding Source={x:Reference Details}, Path=BindingContext.OnCheckInCommand}"
-            BindingContext="{Binding Source={x:Reference Details}, Path=BindingContext}"
+            HeightRequest="30"
+            Command="{Binding CheckInCommand}"
+            />
+            <Button
+            x:Name="btnCheckOut"
+            Text="CheckOut"
+            BackgroundColor="#007AFF"
+            TextColor="White"
+            FontSize="18"
+            CornerRadius="10"
+            HeightRequest="30"
+            Command="{Binding CheckOutCommand}"
             />
     </VerticalStackLayout>
 </ContentPage>

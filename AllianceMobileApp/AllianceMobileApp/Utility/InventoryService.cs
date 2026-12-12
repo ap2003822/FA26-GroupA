@@ -36,6 +36,20 @@ namespace AllianceMobileApp.Utility
             return Stock;
         }
 
+        public async Task<ChangeStockResponseModel> RemoveSupplyStock(int item_Id, int amountToRemove)
+        {
+            SupplyStockModel pram = new SupplyStockModel(item_Id, amountToRemove);
+            var jsonContent = new StringContent(JsonSerializer.Serialize(pram, _jsonSerializerOptions), Encoding.UTF8, "application/json");
+            using var response = await _httpClient.PostAsync($"Item/SubtractSupplyStock?itemId={item_Id}&amountToSubtract={amountToRemove}", jsonContent);
+            await using var responseStream = await response.Content.ReadAsStreamAsync();
+            var Stock = await JsonSerializer.DeserializeAsync<ChangeStockResponseModel>(responseStream, _jsonSerializerOptions);
+            if (Stock == null)
+            {
+                throw new Exception("Failed to deserialize");
+            }
+            return Stock;
+        }
+
         public async Task<GetItemResponseModel> GetItem(int Id)
         {
             //var JsonContent = new StringContent(JsonSerializer.Serialize(Id, _jsonSerializerOptions), Encoding.UTF8, "application/json");

@@ -7,18 +7,17 @@ namespace AllianceMobileApp.Utility
 {
     public interface IInventoryService
     {
-        //[Get("/Item/GetAllItems")]
+        
         Task<GetAllItemsResponseModel> GetItemsAsync();
 
-        //[Get("/Item/GetItem?={Id}")]
         Task<GetItemResponseModel> GetItem(int Id);
 
         Task<LoginResponseModel> Login(UserModel userModel);
         
-        //[Post("/Item/AddSupplyStock?={}")]
+        
         Task<ChangeStockResponseModel> AddSupplyStock(int item_Id, int amountToAdd);
 
-
-        //[Post("/User/LoginUser?=")]
+        Task<ChangeStockResponseModel> RemoveSupplyStock(int item_Id, int amountToAdd);
+        
     }
 }

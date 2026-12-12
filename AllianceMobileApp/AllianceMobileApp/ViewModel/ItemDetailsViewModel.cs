@@ -32,9 +32,9 @@ namespace AllianceMobileApp.ViewModel
         }
 
         [RelayCommand]
-        private async Task OnCheckInAsync(CancellationToken ct = default)
+        private async Task CheckInAsync(CancellationToken ct = default)
         {
-            string amount = await Shell.Current.DisplayPromptAsync("Check In", "How many?");
+            string amount = await Shell.Current.DisplayPromptAsync("Add", "How many?");
             int Id = item.Item_ID;
             if (Int32.TryParse(amount, out int value))
             {
@@ -43,6 +43,58 @@ namespace AllianceMobileApp.ViewModel
             else
             {
                 await Shell.Current.DisplayAlertAsync("Check In Failed", "Please Enter a Number", "Close");
+                return;
+            }
+        }
+        [RelayCommand]
+        private async Task CheckOutAsync(CancellationToken ct = default)
+        {
+            string amount = await Shell.Current.DisplayPromptAsync("Remove", "How many?");
+            int Id = item.Item_ID;
+            if (Int32.TryParse(amount, out int value))
+            {
+                await RemoveStockAsync(Id, value);
+            }
+            else
+            {
+                await Shell.Current.DisplayAlertAsync("Check Out Failed", "Please Enter a Number", "Close");
+                return;
+            }
+        }
+        public async Task RemoveStockAsync(int Id, int amount)
+        {
+            if (Id < 0 || amount < 0)
+            {
+                if (amount == 0)
+                {
+                    Console.WriteLine("Passing through 0");
+                    return;
+                }
+                //Error Message
+                Console.WriteLine("Id and Amount Must be A Number");
+                await Shell.Current.DisplayAlertAsync("Must be a Number!", "Id and Amount Must be A Number", "Close");
+                return;
+            }
+            try
+            {
+                var result = await _inventoryAPI.RemoveSupplyStock(Id, amount);
+                if (result != null && result.StatusCode == 200)
+                {
+                    await Shell.Current.DisplayAlertAsync("Check Out", $"{amount} {item.Item_Name} Successfully Removed!", "Close");
+                    return;
+                }
+                else
+                {
+                    //Display Error Message
+                    await Shell.Current.DisplayAlertAsync("User not returned!", "Uh oh! Seems the api hasn't returned your account, please try again later!", "Close");
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                //Display Error
+                Console.WriteLine(ex.Message);
+                await Shell.Current.DisplayAlertAsync("Error", $"{ex.Message}", "Close");
                 return;
             }
         }
